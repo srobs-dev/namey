@@ -20,7 +20,6 @@
     <string name="search_title">Kedy má meniny…</string>
     <string name="search_label">Meno</string>
     <string name="search_clear">Vymazať</string>
-    <string name="search_hint">Začnite písať meno</string>
     <string name="search_results">Výsledky (%1$d)</string>
     <string name="search_empty">Toto meno v slovenskom kalendári nie je.</string>
     <string name="when_today">dnes</string>

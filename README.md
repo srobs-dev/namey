@@ -13,6 +13,7 @@ Works offline, with no ads, no tracking and no Google services.
 - [x] Home-screen widget that updates after midnight
 - [x] Search and settings
 - [x] Optional daily reminder
+- [x] Browsing the whole calendar
 
 ## Calendar data
 

@@ -19,7 +19,6 @@
     <string name="search_title">When is the name day of…</string>
     <string name="search_label">Name</string>
     <string name="search_clear">Clear</string>
-    <string name="search_hint">Start typing a name</string>
     <string name="search_results">Results (%1$d)</string>
     <string name="search_empty">This name is not in the Slovak calendar.</string>
     <string name="when_today">today</string>
