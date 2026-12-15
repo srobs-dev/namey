@@ -49,22 +49,10 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
 ) {
     ScreenColumn(modifier) {
-        Header(today)
+        Logo()
         TodayCard(calendar.on(today), onCongratulate)
         TomorrowCard(calendar.on(today.plusDays(1)))
         UpcomingList(calendar.upcoming(today.plusDays(2), UPCOMING_COUNT))
-    }
-}
-
-@Composable
-private fun Header(today: LocalDate) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = today.localized("EEEEdMMMM").replaceFirstChar { it.titlecase() },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Logo()
     }
 }
 
@@ -103,6 +91,11 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            Text(
+                text = nameDay.date.localized("EEEEdMMMM").replaceFirstChar { it.titlecase() },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
             if (names.isEmpty()) {
                 Text(
                     text = stringResource(R.string.today_nobody),
@@ -110,11 +103,11 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                 )
             } else {
-                Text(
-                    text = pluralStringResource(R.plurals.today_label, names.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
                 Column {
+                    Text(
+                        text = pluralStringResource(R.plurals.today_label, names.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     names.forEach { name ->
                         SingleLineText(
                             text = name,
