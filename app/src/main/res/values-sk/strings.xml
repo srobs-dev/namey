@@ -43,6 +43,8 @@
     <string name="settings_calendar">Kalendár</string>
     <string name="settings_calendar_value">Slovenský, oficiálny 2025</string>
     <string name="settings_version">Verzia</string>
+    <string name="settings_license">Licencia</string>
+    <string name="settings_source">Zdrojový kód</string>
 
     <plurals name="reminder_title">
         <item quantity="one">Dnes má meniny %1$s</item>

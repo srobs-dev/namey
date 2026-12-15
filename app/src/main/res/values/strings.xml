@@ -40,6 +40,8 @@
     <string name="settings_calendar">Calendar</string>
     <string name="settings_calendar_value">Slovak, official 2025 edition</string>
     <string name="settings_version">Version</string>
+    <string name="settings_license">License</string>
+    <string name="settings_source">Source code</string>
 
     <plurals name="reminder_title">
         <item quantity="one">Name day today: %1$s</item>

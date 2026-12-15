@@ -2,6 +2,7 @@ package io.github.srobs_dev.namey.ui
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -9,6 +10,7 @@ import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
 import android.provider.Settings.EXTRA_APP_PACKAGE
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,12 +40,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.srobs_dev.namey.BuildConfig
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.reminder.MorningReminder
 import io.github.srobs_dev.namey.widget.NameDayWidget
+
+private const val SOURCE_URL = "https://github.com/srobs-dev/namey"
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
@@ -70,6 +76,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             InfoRow(stringResource(R.string.settings_calendar), stringResource(R.string.settings_calendar_value))
             HorizontalDivider()
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
+            HorizontalDivider()
+            InfoRow(stringResource(R.string.settings_license), "GPL-3.0")
+            HorizontalDivider()
+            InfoRow(
+                title = stringResource(R.string.settings_source),
+                value = "GitHub",
+                modifier = Modifier.clickable { context.openWebPage(SOURCE_URL) },
+                valueColor = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -130,6 +145,14 @@ private fun ReminderRow(settings: Settings) {
     }
 }
 
+private fun Context.openWebPage(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        // The phone has no browser.
+    }
+}
+
 private fun Context.notificationsAllowed(): Boolean =
     getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
@@ -164,9 +187,14 @@ private fun SwitchRow(title: String, detail: String, checked: Boolean, onChange:
 }
 
 @Composable
-private fun InfoRow(title: String, value: String) {
+private fun InfoRow(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
     FlowRow(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .padding(vertical = 8.dp)
@@ -184,7 +212,7 @@ private fun InfoRow(title: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = valueColor,
         )
     }
 }

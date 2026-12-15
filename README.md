@@ -30,3 +30,7 @@ Requires JDK 17 or newer and Android SDK platform 37.
 ```
 
 The APK ends up in `app/build/outputs/apk/debug/`. Run the tests with `./gradlew testDebugUnitTest`.
+
+## License
+
+Namey is free software under the [GNU General Public License, version 3](LICENSE).
