@@ -13,6 +13,45 @@
     <string name="tomorrow">Zajtra, %1$s</string>
     <string name="upcoming">Najbližšie meniny</string>
 
+    <string name="tab_today">Dnes</string>
+    <string name="tab_search">Hľadať</string>
+    <string name="tab_settings">Nastavenia</string>
+
+    <string name="search_title">Kedy má meniny…</string>
+    <string name="search_label">Meno</string>
+    <string name="search_clear">Vymazať</string>
+    <string name="search_hint">Začnite písať meno</string>
+    <string name="search_results">Výsledky (%1$d)</string>
+    <string name="search_empty">Toto meno v slovenskom kalendári nie je.</string>
+    <string name="when_today">dnes</string>
+    <string name="when_tomorrow">zajtra</string>
+    <plurals name="when_days">
+        <item quantity="one">o %1$d deň</item>
+        <item quantity="few">o %1$d dni</item>
+        <item quantity="many">o %1$d dňa</item>
+        <item quantity="other">o %1$d dní</item>
+    </plurals>
+
+    <string name="settings_widget">Widget a upozornenia</string>
+    <string name="settings_tomorrow">Ukázať aj zajtrajšie meno</string>
+    <string name="settings_tomorrow_detail">Na väčšom widgete</string>
+    <string name="settings_reminder">Ranné upozornenie</string>
+    <string name="settings_reminder_detail">Každý deň okolo 8:00</string>
+    <string name="settings_reminder_blocked">Upozornenia pre Namey sú v telefóne vypnuté.</string>
+    <string name="settings_reminder_open">Otvoriť nastavenia telefónu</string>
+    <string name="settings_about">O aplikácii</string>
+    <string name="settings_calendar">Kalendár</string>
+    <string name="settings_calendar_value">Slovenský, oficiálny 2025</string>
+    <string name="settings_version">Verzia</string>
+
+    <plurals name="reminder_title">
+        <item quantity="one">Dnes má meniny %1$s</item>
+        <item quantity="few">Dnes majú meniny %1$s</item>
+        <item quantity="many">Dnes má meniny %1$s</item>
+        <item quantity="other">Dnes má meniny %1$s</item>
+    </plurals>
+    <string name="reminder_tomorrow">Zajtra: %1$s</string>
+
     <string name="widget_description">Kto má meniny dnes a zajtra</string>
     <string name="widget_small_date">%1$s · meniny</string>
     <string name="widget_tomorrow">Zajtra</string>

@@ -4,14 +4,15 @@ Open-source Android app and home-screen widget that shows whose name day it is t
 
 Works offline, with no ads, no tracking and no Google services.
 
-> Early development: the Slovak calendar, the Today screen and the widget work.
+> Early development: the app works, but nothing has been released yet.
 
 ## Planned for the first version
 
 - [x] Slovak name-day calendar (other countries later)
 - [x] Today screen
 - [x] Home-screen widget that updates after midnight
-- [ ] Search and settings
+- [x] Search and settings
+- [x] Optional morning reminder
 
 ## Calendar data
 

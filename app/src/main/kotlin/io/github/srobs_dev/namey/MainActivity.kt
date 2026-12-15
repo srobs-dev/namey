@@ -9,7 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.srobs_dev.namey.data.NameDayCalendar
-import io.github.srobs_dev.namey.ui.TodayScreen
+import io.github.srobs_dev.namey.ui.NameyApp
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
 import java.time.LocalDate
 
@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         val calendar = NameDayCalendar.load(this)
         setContent {
             NameyTheme {
-                TodayScreen(
+                NameyApp(
                     today = today,
                     calendar = calendar,
                     onCongratulate = ::shareCongratulation,

@@ -10,13 +10,15 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import android.view.View
 import android.widget.RemoteViews
 import io.github.srobs_dev.namey.MainActivity
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
+import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.localized
-import java.time.Duration
+import io.github.srobs_dev.namey.setAlarm
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -25,7 +27,7 @@ class NameDayWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_NEW_DAY,
+            ACTION_REFRESH,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED,
@@ -60,33 +62,32 @@ class NameDayWidget : AppWidgetProvider() {
     private fun scheduleNextDay(context: Context) {
         val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()
         // RTC does not wake a sleeping phone: the update then runs as soon as it wakes up.
-        context.getSystemService(AlarmManager::class.java).setWindow(
-            AlarmManager.RTC,
-            midnight.toEpochMilli(),
-            MAX_DELAY.toMillis(),
-            newDayIntent(context),
-        )
+        context.setAlarm(AlarmManager.RTC, midnight, newDayIntent(context))
     }
 
     private fun newDayIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, NameDayWidget::class.java).setAction(ACTION_NEW_DAY),
+            refreshIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    private companion object {
-        const val ACTION_NEW_DAY = "io.github.srobs_dev.namey.action.NEW_DAY"
+    companion object {
+        private const val ACTION_REFRESH = "io.github.srobs_dev.namey.action.REFRESH_WIDGET"
 
-        // The shortest window Android accepts without the exact-alarm permission.
-        val MAX_DELAY: Duration = Duration.ofMinutes(10)
+        /** Redraws all placed widgets, for example after a setting changed. */
+        fun refresh(context: Context) = context.sendBroadcast(refreshIntent(context))
+
+        private fun refreshIntent(context: Context) =
+            Intent(context, NameDayWidget::class.java).setAction(ACTION_REFRESH)
     }
 }
 
 /** Fills the widget layouts with the names for today and tomorrow. */
 private class WidgetContent(private val context: Context) {
     private val locale = context.resources.configuration.locales[0]
+    private val showTomorrow = Settings(context).showTomorrow
     private val today: NameDay
     private val tomorrow: NameDay
 
@@ -146,6 +147,9 @@ private class WidgetContent(private val context: Context) {
                             today.names.size.coerceAtLeast(1),
                         ),
                     )
+                    val visibility = if (showTomorrow) View.VISIBLE else View.GONE
+                    setViewVisibility(R.id.widget_divider, visibility)
+                    setViewVisibility(R.id.widget_tomorrow_row, visibility)
                     setTextViewText(R.id.widget_tomorrow_label, context.getString(R.string.widget_tomorrow))
                     setTextViewText(R.id.widget_tomorrow, tomorrow.names(", "))
                 }

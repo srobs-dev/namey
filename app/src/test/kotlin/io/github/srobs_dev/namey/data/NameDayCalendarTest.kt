@@ -51,6 +51,35 @@ class NameDayCalendarTest {
     }
 
     @Test
+    fun `search ignores case and diacritics and lists the soonest first`() {
+        val found = calendar.search(" lub", LocalDate.of(2026, 12, 15))
+        assertEquals(
+            listOf("Ľubica", "Ľubomíra", "Ľubomír", "Ľuboslav", "Ľuboslava", "Ľubor", "Ľuboš"),
+            found.map { it.name },
+        )
+        assertEquals(LocalDate.of(2027, 3, 17), found.first().date)
+    }
+
+    @Test
+    fun `search finds today as today`() {
+        val today = LocalDate.of(2026, 12, 15)
+        assertEquals(listOf(NameMatch("Ivica", today)), calendar.search("IVICA", today))
+    }
+
+    @Test
+    fun `search finds the next leap day`() {
+        val found = calendar.search("Radomir", LocalDate.of(2026, 12, 15))
+        assertEquals(listOf(LocalDate.of(2028, 2, 29)), found.map { it.date })
+    }
+
+    @Test
+    fun `search finds nothing for an empty or unknown name`() {
+        val today = LocalDate.of(2026, 12, 15)
+        assertTrue(calendar.search("  ", today).isEmpty())
+        assertTrue(calendar.search("Xyz", today).isEmpty())
+    }
+
+    @Test
     fun `upcoming leaves out 29 February in ordinary years`() {
         val upcoming = calendar.upcoming(LocalDate.of(2027, 2, 28), 2)
         assertEquals(listOf("Zlatica", "Albín"), upcoming.flatMap { it.names })
