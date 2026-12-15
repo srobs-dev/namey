@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The word Namey. Its flower is in logo_flower, so that each part can have its own color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="124dp"
+    android:height="44.8dp"
+    android:viewportWidth="155"
+    android:viewportHeight="56">
+    <!-- The same coordinates as in the launcher icon. -->
+    <group
+        android:translateX="-39"
+        android:translateY="-29">
+        <path
+            android:pathData="M43,73V46L63,73V56M73.5,63a10,10 0 1,0 20,0a10,10 0 1,0 -20,0M93.5,53V73M104.5,73V53M104.5,61a7,8 0 0 1 14,0V73M118.5,61a7,8 0 0 1 14,0V73M143,63H162.5a10,10 0 1 0 -2.93,7.07M171.5,53L180.5,73M189.5,53L177.3,80.1"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6.5" />
+    </group>
+</vector>

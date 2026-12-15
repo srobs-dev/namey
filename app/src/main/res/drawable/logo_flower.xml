@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flower on the letter N in logo_letters. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="124dp"
+    android:height="44.8dp"
+    android:viewportWidth="155"
+    android:viewportHeight="56">
+    <!-- The same coordinates as in the launcher icon. -->
+    <group
+        android:translateX="-39"
+        android:translateY="-29">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M58.2,34.5a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM64.38,38.99a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM62.02,46.26a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM54.38,46.26a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM52.02,38.99a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0z" />
+    </group>
+</vector>

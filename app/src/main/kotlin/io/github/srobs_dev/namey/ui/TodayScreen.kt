@@ -1,6 +1,7 @@
 package io.github.srobs_dev.namey.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,13 +58,36 @@ fun TodayScreen(
 
 @Composable
 private fun Header(today: LocalDate) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = today.localized("EEEEdMMMM").replaceFirstChar { it.titlecase() },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ScreenTitle(stringResource(R.string.app_name))
+        Logo()
+    }
+}
+
+/** The name of the app, written with the N from its icon. */
+@Composable
+private fun Logo() {
+    val name = stringResource(R.string.app_name)
+    Box(
+        Modifier.semantics {
+            heading()
+            contentDescription = name
+        },
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.logo_letters),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+        )
+        Icon(
+            painter = painterResource(R.drawable.logo_flower),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.tertiary,
+        )
     }
 }
 
