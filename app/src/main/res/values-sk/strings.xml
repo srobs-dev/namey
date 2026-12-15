@@ -6,8 +6,8 @@
         <item quantity="many">Dnes má meniny</item>
         <item quantity="other">Dnes má meniny</item>
     </plurals>
-    <string name="today_nobody">Dnes nemá meniny nikto</string>
-    <string name="nobody">Nikto</string>
+    <string name="today_nobody">Dnes bez oslávenca</string>
+    <string name="nobody">Bez oslávenca</string>
     <string name="congratulate">Zablahoželať</string>
     <string name="congratulation_text">Všetko najlepšie k meninám!</string>
     <string name="tomorrow">Zajtra, %1$s</string>
@@ -32,11 +32,18 @@
         <item quantity="other">o %1$d dní</item>
     </plurals>
 
+    <string name="settings_appearance">Vzhľad</string>
+    <string name="settings_appearance_system">Podľa telefónu</string>
+    <string name="settings_appearance_light">Svetlý</string>
+    <string name="settings_appearance_dark">Tmavý</string>
     <string name="settings_widget">Widget a upozornenia</string>
     <string name="settings_tomorrow">Ukázať aj zajtrajšie meno</string>
     <string name="settings_tomorrow_detail">Na väčšom widgete</string>
-    <string name="settings_reminder">Ranné upozornenie</string>
-    <string name="settings_reminder_detail">Každý deň okolo 8:00</string>
+    <string name="settings_reminder">Denné upozornenie</string>
+    <string name="settings_reminder_detail">Každý deň okolo %1$s</string>
+    <string name="settings_reminder_time">Čas</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Zrušiť</string>
     <string name="settings_reminder_blocked">Upozornenia pre Namey sú v telefóne vypnuté.</string>
     <string name="settings_reminder_open">Otvoriť nastavenia telefónu</string>
     <string name="settings_about">O aplikácii</string>

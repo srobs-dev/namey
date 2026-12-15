@@ -2,13 +2,13 @@
 <resources>
     <color name="window_background">#101412</color>
 
-    <color name="widget_surface">#14191F</color>
+    <color name="widget_surface">@color/widget_surface_dark</color>
     <color name="widget_text">#F2F4F7</color>
     <color name="widget_text_muted">#A3ACB8</color>
     <color name="widget_divider">#2A313A</color>
     <color name="widget_accent">#A9DCC6</color>
-    <color name="widget_date_surface">#1F3A31</color>
+    <color name="widget_date_surface">@color/widget_date_surface_dark</color>
     <color name="widget_date_text">#A9DCC6</color>
-    <color name="widget_strip_surface">#1F3A31</color>
+    <color name="widget_strip_surface">@color/widget_strip_surface_dark</color>
     <color name="widget_strip_date">#A9DCC6</color>
 </resources>

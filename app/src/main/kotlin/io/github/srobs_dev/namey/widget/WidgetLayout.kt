@@ -13,12 +13,13 @@ enum class WidgetLayout(
     val minWidth: Int,
     val minHeight: Int,
     @param:LayoutRes val resource: Int,
+    @param:LayoutRes val fixedResource: Int,
     val nameSeparator: String = ", ",
 ) {
-    COMPACT(110, 40, R.layout.widget_small),
-    SMALL(110, 80, R.layout.widget_small, nameSeparator = "\n"),
-    STRIP(250, 40, R.layout.widget_strip),
-    MEDIUM(250, 110, R.layout.widget_medium),
+    COMPACT(110, 40, R.layout.widget_small, R.layout.widget_small_fixed),
+    SMALL(110, 80, R.layout.widget_small, R.layout.widget_small_fixed, nameSeparator = "\n"),
+    STRIP(250, 40, R.layout.widget_strip, R.layout.widget_strip_fixed),
+    MEDIUM(250, 110, R.layout.widget_medium, R.layout.widget_medium_fixed),
     ;
 
     companion object {

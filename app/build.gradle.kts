@@ -33,6 +33,11 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Lets Android 13 and newer offer the app's languages in the phone's settings.
+        generateLocaleConfig = true
+    }
+
     // F-Droid rejects the encrypted dependency block that AGP adds for Google Play.
     dependenciesInfo {
         includeInApk = false

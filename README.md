@@ -12,7 +12,7 @@ Works offline, with no ads, no tracking and no Google services.
 - [x] Today screen
 - [x] Home-screen widget that updates after midnight
 - [x] Search and settings
-- [x] Optional morning reminder
+- [x] Optional daily reminder
 
 ## Calendar data
 

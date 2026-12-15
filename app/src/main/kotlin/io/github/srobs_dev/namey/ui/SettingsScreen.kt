@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
 import android.provider.Settings.EXTRA_APP_PACKAGE
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.clickable
@@ -18,20 +19,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,20 +55,35 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.srobs_dev.namey.BuildConfig
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.Settings
-import io.github.srobs_dev.namey.reminder.MorningReminder
+import io.github.srobs_dev.namey.reminder.DailyReminder
 import io.github.srobs_dev.namey.widget.NameDayWidget
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
+private const val CLOCK_FACE_MIN_HEIGHT = 600
 private const val SOURCE_URL = "https://github.com/srobs-dev/namey"
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    appearance: Appearance,
+    onAppearanceChange: (Appearance) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val settings = remember(context) { Settings(context) }
     var showTomorrow by remember { mutableStateOf(settings.showTomorrow) }
 
     ScreenColumn(modifier) {
         ScreenTitle(stringResource(R.string.tab_settings))
+        Section(stringResource(R.string.settings_appearance)) {
+            Column(Modifier.selectableGroup()) {
+                Appearance.entries.forEach {
+                    AppearanceRow(it, selected = it == appearance, onSelect = { onAppearanceChange(it) })
+                }
+            }
+        }
         Section(stringResource(R.string.settings_widget)) {
             SwitchRow(
                 title = stringResource(R.string.settings_tomorrow),
@@ -92,9 +118,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun ReminderRow(settings: Settings) {
     val context = LocalContext.current
-    var reminder by remember { mutableStateOf(settings.morningReminder) }
+    var reminder by remember { mutableStateOf(settings.dailyReminder) }
     var allowed by remember { mutableStateOf(context.notificationsAllowed()) }
     var refused by remember { mutableStateOf(false) }
+    var time by remember { mutableStateOf(settings.reminderTime) }
+    var choosingTime by rememberSaveable { mutableStateOf(false) }
 
     // The user may have changed the permission in the phone's settings.
     LifecycleResumeEffect(context) {
@@ -104,8 +132,8 @@ private fun ReminderRow(settings: Settings) {
 
     fun save(enabled: Boolean) {
         reminder = enabled
-        settings.morningReminder = enabled
-        MorningReminder.schedule(context)
+        settings.dailyReminder = enabled
+        DailyReminder.schedule(context)
     }
 
     val permission = rememberLauncherForActivityResult(RequestPermission()) { granted ->
@@ -116,7 +144,7 @@ private fun ReminderRow(settings: Settings) {
 
     SwitchRow(
         title = stringResource(R.string.settings_reminder),
-        detail = stringResource(R.string.settings_reminder_detail),
+        detail = stringResource(R.string.settings_reminder_detail, time.localized()),
         checked = reminder && allowed,
         onChange = { enabled ->
             when {
@@ -127,6 +155,27 @@ private fun ReminderRow(settings: Settings) {
             }
         },
     )
+    if (reminder && allowed) {
+        HorizontalDivider()
+        InfoRow(
+            title = stringResource(R.string.settings_reminder_time),
+            value = time.localized(),
+            modifier = Modifier.clickable { choosingTime = true },
+            valueColor = MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (choosingTime) {
+        TimeDialog(
+            initial = time,
+            onDismiss = { choosingTime = false },
+            onChoose = {
+                choosingTime = false
+                time = it
+                settings.reminderTime = it
+                DailyReminder.schedule(context)
+            },
+        )
+    }
     if (!allowed && (reminder || refused)) {
         Text(
             text = stringResource(R.string.settings_reminder_blocked),
@@ -142,6 +191,61 @@ private fun ReminderRow(settings: Settings) {
         ) {
             Text(stringResource(R.string.settings_reminder_open))
         }
+    }
+}
+
+/** Follows the phone's choice between the 12-hour and the 24-hour clock. */
+@Composable
+private fun LocalTime.localized(): String {
+    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+    val locale = LocalConfiguration.current.locales[0]
+    return format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onChoose: (LocalTime) -> Unit) {
+    val state = rememberTimePickerState(initial.hour, initial.minute, DateFormat.is24HourFormat(LocalContext.current))
+    TimePickerDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_reminder_time)) },
+        confirmButton = {
+            TextButton(onClick = { onChoose(LocalTime.of(state.hour, state.minute)) }) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    ) {
+        // The clock face does not fit on small screens.
+        if (LocalConfiguration.current.screenHeightDp < CLOCK_FACE_MIN_HEIGHT) TimeInput(state) else TimePicker(state)
+    }
+}
+
+@Composable
+private fun AppearanceRow(appearance: Appearance, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = stringResource(
+                when (appearance) {
+                    Appearance.SYSTEM -> R.string.settings_appearance_system
+                    Appearance.LIGHT -> R.string.settings_appearance_light
+                    Appearance.DARK -> R.string.settings_appearance_dark
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 

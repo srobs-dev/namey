@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The same layouts under other ids, for widgets with a fixed appearance. When the id changes, Android
+    builds the widget anew instead of keeping the colors that were set before.
+-->
+<resources>
+    <item name="widget_small_fixed" type="layout">@layout/widget_small</item>
+    <item name="widget_strip_fixed" type="layout">@layout/widget_strip</item>
+    <item name="widget_medium_fixed" type="layout">@layout/widget_medium</item>
+</resources>

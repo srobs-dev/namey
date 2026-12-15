@@ -29,11 +29,18 @@
         <item quantity="other">in %1$d days</item>
     </plurals>
 
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_system">Same as the phone</string>
+    <string name="settings_appearance_light">Light</string>
+    <string name="settings_appearance_dark">Dark</string>
     <string name="settings_widget">Widget and reminders</string>
     <string name="settings_tomorrow">Also show tomorrow\u2019s name</string>
     <string name="settings_tomorrow_detail">On the larger widget</string>
-    <string name="settings_reminder">Morning reminder</string>
-    <string name="settings_reminder_detail">Every day around 8:00</string>
+    <string name="settings_reminder">Daily reminder</string>
+    <string name="settings_reminder_detail">Every day around %1$s</string>
+    <string name="settings_reminder_time">Time</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
     <string name="settings_reminder_blocked">Notifications are turned off for Namey on this phone.</string>
     <string name="settings_reminder_open">Open phone settings</string>
     <string name="settings_about">About</string>

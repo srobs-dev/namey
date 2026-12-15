@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
@@ -177,6 +178,7 @@ private fun UpcomingList(nameDays: List<NameDay>) {
         }
     }
 }
+
 @Preview(locale = "sk", heightDp = 844)
 @Composable
 private fun TodayScreenPreview() {
@@ -185,6 +187,12 @@ private fun TodayScreenPreview() {
         names.withIndex().associate { (i, value) -> MonthDay.of(12, 24 + i) to value },
     )
     NameyTheme {
-        NameyApp(LocalDate.of(2026, 12, 24), calendar, onCongratulate = {})
+        NameyApp(
+            today = LocalDate.of(2026, 12, 24),
+            calendar = calendar,
+            onCongratulate = {},
+            appearance = Appearance.SYSTEM,
+            onAppearanceChange = {},
+        )
     }
 }

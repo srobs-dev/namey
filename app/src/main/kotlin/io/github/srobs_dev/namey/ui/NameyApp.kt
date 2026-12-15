@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import java.time.LocalDate
 
@@ -32,7 +33,13 @@ private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val i
 }
 
 @Composable
-fun NameyApp(today: LocalDate, calendar: NameDayCalendar, onCongratulate: () -> Unit) {
+fun NameyApp(
+    today: LocalDate,
+    calendar: NameDayCalendar,
+    onCongratulate: () -> Unit,
+    appearance: Appearance,
+    onAppearanceChange: (Appearance) -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     // Keeps the typed name and the scroll position while another tab is open.
     val tabStates = rememberSaveableStateHolder()
@@ -61,7 +68,7 @@ fun NameyApp(today: LocalDate, calendar: NameDayCalendar, onCongratulate: () -> 
             when (tab) {
                 Tab.TODAY -> TodayScreen(today, calendar, onCongratulate, modifier)
                 Tab.SEARCH -> SearchScreen(today, calendar, modifier)
-                Tab.SETTINGS -> SettingsScreen(modifier)
+                Tab.SETTINGS -> SettingsScreen(appearance, onAppearanceChange, modifier)
             }
         }
     }

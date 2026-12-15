@@ -17,11 +17,11 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Shows today's names in a notification every morning, if the user turned that on. */
-class MorningReminder : BroadcastReceiver() {
+/** Shows today's names in a notification every day, if the user turned that on. */
+class DailyReminder : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_REMIND && Settings(context).morningReminder) notify(context)
+        if (intent.action == ACTION_REMIND && Settings(context).dailyReminder) notify(context)
         // Every other action means that Android dropped the alarm or that the clock changed.
         schedule(context)
     }
@@ -70,29 +70,28 @@ class MorningReminder : BroadcastReceiver() {
 
     companion object {
         private const val ACTION_REMIND = "io.github.srobs_dev.namey.action.REMIND"
-        private const val CHANNEL = "morning_reminder"
+        private const val CHANNEL = "daily_reminder"
         private const val NOTIFICATION_ID = 1
-        private val TIME: LocalTime = LocalTime.of(8, 0)
 
         /** Sets or cancels the next reminder to match the current setting. */
         fun schedule(context: Context) {
             val operation = PendingIntent.getBroadcast(
                 context,
                 0,
-                Intent(context, MorningReminder::class.java).setAction(ACTION_REMIND),
+                Intent(context, DailyReminder::class.java).setAction(ACTION_REMIND),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            if (Settings(context).morningReminder) {
-                val next = nextReminder(ZonedDateTime.now()).toInstant()
+            if (Settings(context).dailyReminder) {
+                val next = nextReminder(ZonedDateTime.now(), Settings(context).reminderTime).toInstant()
                 context.setAlarm(AlarmManager.RTC_WAKEUP, next, operation)
             } else {
                 context.getSystemService(AlarmManager::class.java).cancel(operation)
             }
         }
 
-        fun nextReminder(now: ZonedDateTime): ZonedDateTime {
-            val today = now.toLocalDate().atTime(TIME).atZone(now.zone)
-            return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(TIME).atZone(now.zone)
+        fun nextReminder(now: ZonedDateTime, time: LocalTime): ZonedDateTime {
+            val today = now.toLocalDate().atTime(time).atZone(now.zone)
+            return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(time).atZone(now.zone)
         }
     }
 }

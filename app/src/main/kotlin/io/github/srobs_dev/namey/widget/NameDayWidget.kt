@@ -7,13 +7,18 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.IdRes
 import io.github.srobs_dev.namey.MainActivity
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
@@ -88,6 +93,7 @@ class NameDayWidget : AppWidgetProvider() {
 private class WidgetContent(private val context: Context) {
     private val locale = context.resources.configuration.locales[0]
     private val showTomorrow = Settings(context).showTomorrow
+    private val appearance = Settings(context).appearance
     private val today: NameDay
     private val tomorrow: NameDay
 
@@ -119,7 +125,11 @@ private class WidgetContent(private val context: Context) {
     }
 
     private fun views(layout: WidgetLayout) =
-        RemoteViews(context.packageName, layout.resource).apply {
+        RemoteViews(
+            context.packageName,
+            if (appearance == Appearance.SYSTEM) layout.resource else layout.fixedResource,
+        ).apply {
+            if (appearance != Appearance.SYSTEM) setColors(layout, dark = appearance == Appearance.DARK)
             setOnClickPendingIntent(android.R.id.background, openApp())
             setTextViewText(R.id.widget_name, today.names(layout.nameSeparator))
             if (layout.nameSeparator == "\n") {
@@ -142,10 +152,11 @@ private class WidgetContent(private val context: Context) {
                     setTextViewText(R.id.widget_month, today.date.localized("LLL", locale))
                     setTextViewText(
                         R.id.widget_label,
-                        context.resources.getQuantityString(
-                            R.plurals.today_label,
-                            today.names.size.coerceAtLeast(1),
-                        ),
+                        if (today.names.isEmpty()) {
+                            context.getString(R.string.tab_today)
+                        } else {
+                            context.resources.getQuantityString(R.plurals.today_label, today.names.size)
+                        },
                     )
                     val visibility = if (showTomorrow) View.VISIBLE else View.GONE
                     setViewVisibility(R.id.widget_divider, visibility)
@@ -155,6 +166,51 @@ private class WidgetContent(private val context: Context) {
                 }
             }
         }
+
+    /** The layouts follow the phone, so another appearance has to replace all of their colors. */
+    private fun RemoteViews.setColors(layout: WidgetLayout, dark: Boolean) {
+        val configuration = Configuration(context.resources.configuration).apply {
+            val night = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        }
+        val colors = context.createConfigurationContext(configuration)
+        fun text(@IdRes id: Int, @ColorRes color: Int) = setTextColor(id, colors.getColor(color))
+        fun background(@IdRes id: Int, @DrawableRes light: Int, @DrawableRes night: Int) =
+            setInt(id, "setBackgroundResource", if (dark) night else light)
+
+        text(R.id.widget_name, R.color.widget_text)
+        when (layout) {
+            WidgetLayout.COMPACT, WidgetLayout.SMALL -> {
+                background(android.R.id.background, R.drawable.widget_background_light, R.drawable.widget_background_dark)
+                text(R.id.widget_date, R.color.widget_accent)
+            }
+
+            WidgetLayout.STRIP -> {
+                background(
+                    android.R.id.background,
+                    R.drawable.widget_background_strip_light,
+                    R.drawable.widget_background_strip_dark,
+                )
+                text(R.id.widget_date, R.color.widget_strip_date)
+            }
+
+            WidgetLayout.MEDIUM -> {
+                background(android.R.id.background, R.drawable.widget_background_light, R.drawable.widget_background_dark)
+                background(
+                    R.id.widget_date_box,
+                    R.drawable.widget_background_date_light,
+                    R.drawable.widget_background_date_dark,
+                )
+                text(R.id.widget_weekday, R.color.widget_date_text)
+                text(R.id.widget_day, R.color.widget_date_text)
+                text(R.id.widget_month, R.color.widget_date_text)
+                text(R.id.widget_label, R.color.widget_text_muted)
+                setInt(R.id.widget_divider, "setBackgroundColor", colors.getColor(R.color.widget_divider))
+                text(R.id.widget_tomorrow_label, R.color.widget_text_muted)
+                text(R.id.widget_tomorrow, R.color.widget_text)
+            }
+        }
+    }
 
     private fun NameDay.names(separator: String): String =
         names.joinToString(separator).ifEmpty { context.getString(R.string.nobody) }

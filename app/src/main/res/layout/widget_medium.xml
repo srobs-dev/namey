@@ -9,6 +9,7 @@
     android:padding="16dp">
 
     <LinearLayout
+        android:id="@+id/widget_date_box"
         android:layout_width="76dp"
         android:layout_height="match_parent"
         android:background="@drawable/widget_background_date"
