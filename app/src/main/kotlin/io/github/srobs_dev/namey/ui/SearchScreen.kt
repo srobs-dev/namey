@@ -1,6 +1,7 @@
 package io.github.srobs_dev.namey.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,9 +43,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-// The title with the text field, and the month shortcuts.
-private const val ITEMS_BEFORE_CALENDAR = 2
-
 @Composable
 fun SearchScreen(today: LocalDate, calendar: NameDayCalendar, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -53,53 +51,59 @@ fun SearchScreen(today: LocalDate, calendar: NameDayCalendar, modifier: Modifier
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = list,
-        // The top padding is in the first item, so that month headings stick right to the top.
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
-    ) {
-        item(key = "field") {
-            Column(
-                modifier = Modifier.padding(top = 24.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
+    ReturningHeader(
+        list = list,
+        modifier = modifier,
+        title = {
+            Box(Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 8.dp)) {
                 ScreenTitle(stringResource(R.string.search_title))
-                NameField(query, onChange = { query = it })
             }
-        }
-        when {
-            query.isBlank() -> {
-                item(key = "months") {
-                    MonthChips(months) { index ->
-                        scope.launch {
-                            list.scrollToItem(ITEMS_BEFORE_CALENDAR + itemsBeforeMonth(months, index))
-                        }
-                    }
+        },
+        controls = {
+            NameField(
+                query = query,
+                onChange = { query = it },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+            if (query.isBlank()) {
+                MonthChips(months, list) { index ->
+                    scope.launch { list.scrollToItem(itemsBeforeMonth(months, index)) }
                 }
-                yearCalendar(months, today, calendar)
             }
+        },
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = list,
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        ) {
+            when {
+                query.isBlank() -> yearCalendar(months, today, calendar)
 
-            matches.isEmpty() -> item(key = "empty") { Hint(stringResource(R.string.search_empty)) }
+                matches.isEmpty() -> item(key = "empty") {
+                    Box(Modifier.padding(top = 16.dp)) { Hint(stringResource(R.string.search_empty)) }
+                }
 
-            else -> item(key = "results") {
-                Section(stringResource(R.string.search_results, matches.size)) {
-                    matches.forEachIndexed { index, match ->
-                        if (index > 0) HorizontalDivider()
-                        MatchRow(match, today)
+                else -> item(key = "results") {
+                    Box(Modifier.padding(top = 16.dp)) {
+                        Section(stringResource(R.string.search_results, matches.size)) {
+                            matches.forEachIndexed { index, match ->
+                                if (index > 0) HorizontalDivider()
+                                MatchRow(match, today)
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
-
 @Composable
-private fun NameField(query: String, onChange: (String) -> Unit) {
+private fun NameField(query: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(
         value = query,
         onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.search_label)) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = if (query.isEmpty()) {
@@ -123,6 +127,7 @@ private fun NameField(query: String, onChange: (String) -> Unit) {
         shape = RoundedCornerShape(16.dp),
     )
 }
+
 @Composable
 private fun Hint(text: String) {
     Text(

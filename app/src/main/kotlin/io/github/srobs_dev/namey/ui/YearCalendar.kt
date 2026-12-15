@@ -1,24 +1,30 @@
 package io.github.srobs_dev.namey.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -57,22 +63,31 @@ fun LazyListScope.yearCalendar(months: List<YearMonth>, today: LocalDate, calend
     }
 }
 
-/** Shortcuts to the months. */
+/** Shortcuts to the months. The month that [calendar] currently shows is marked. */
 @Composable
-fun MonthChips(months: List<YearMonth>, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+fun MonthChips(months: List<YearMonth>, calendar: LazyListState, onSelect: (Int) -> Unit) {
+    val shown by remember(months, calendar) {
+        derivedStateOf {
+            months.indices.last { itemsBeforeMonth(months, it) <= calendar.firstVisibleItemIndex }
+        }
+    }
+    val chips = rememberLazyListState()
+    LaunchedEffect(shown) { chips.animateScrollToItem(shown) }
+
+    LazyRow(
+        state = chips,
+        contentPadding = PaddingValues(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        months.forEachIndexed { index, month ->
-            SuggestionChip(
+        itemsIndexed(months) { index, month ->
+            FilterChip(
+                selected = index == shown,
                 onClick = { onSelect(index) },
                 label = { Text(month.atDay(1).localized("LLL")) },
             )
         }
     }
 }
-
 @Composable
 private fun MonthHeading(month: YearMonth) {
     Text(
