@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#101412</color>
+    <color name="window_background">#0A0F1A</color>
 
     <color name="widget_surface">@color/widget_surface_dark</color>
-    <color name="widget_text">#F2F4F7</color>
-    <color name="widget_text_muted">#A3ACB8</color>
-    <color name="widget_divider">#2A313A</color>
-    <color name="widget_accent">#A9DCC6</color>
+    <color name="widget_text">#E4E8F0</color>
+    <color name="widget_text_muted">#A6B0C3</color>
+    <color name="widget_divider">#28324A</color>
+    <color name="widget_accent">#A9C4F5</color>
     <color name="widget_date_surface">@color/widget_date_surface_dark</color>
-    <color name="widget_date_text">#A9DCC6</color>
+    <color name="widget_date_text">#FFFFFF</color>
     <color name="widget_strip_surface">@color/widget_strip_surface_dark</color>
-    <color name="widget_strip_date">#A9DCC6</color>
+    <color name="widget_strip_date">#DCE6F7</color>
 </resources>

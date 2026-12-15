@@ -70,7 +70,7 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
     val names = nameDay.names
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(28.dp),
     ) {
         Column(
@@ -104,8 +104,8 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
                     onClick = onCongratulate,
                     modifier = Modifier.heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimary,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        contentColor = MaterialTheme.colorScheme.primaryContainer,
                     ),
                 ) {
                     Icon(

@@ -1,23 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Calendar page with the letter N, drawn inside the 66dp adaptive-icon safe zone. -->
+<!-- The letter N with a flower on its right leg, drawn inside the 66dp adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M38,36H70A5,5 0 0 1 75,41V71A5,5 0 0 1 70,76H38A5,5 0 0 1 33,71V41A5,5 0 0 1 38,36Z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4" />
-    <path
-        android:pathData="M44,31V40M64,31V40"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="4" />
-    <path
-        android:pathData="M47,67V49L61,67V49"
+        android:pathData="M43,73V46L63,73V56"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="5" />
+        android:strokeWidth="7.5" />
+    <!-- Five petals around an empty middle. -->
+    <path
+        android:fillColor="#A9C4F5"
+        android:pathData="M58.2,34.5a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.600,0zM64.380,38.990a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM62.020,46.260a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM54.380,46.260a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0zM52.020,38.990a4.8,4.8 0 1,0 9.6,0a4.8,4.8 0 1,0 -9.6,0z" />
 </vector>

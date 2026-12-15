@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#F6F7F9</color>
-    <color name="ic_launcher_background">#1E6B52</color>
+    <color name="window_background">#F4F6FA</color>
+    <color name="ic_launcher_background">#002868</color>
 
     <color name="widget_surface_light">#FFFFFF</color>
-    <color name="widget_surface_dark">#14191F</color>
-    <color name="widget_date_surface_light">#1E6B52</color>
-    <color name="widget_date_surface_dark">#1F3A31</color>
-    <color name="widget_strip_surface_light">#E3F1EB</color>
-    <color name="widget_strip_surface_dark">#1F3A31</color>
+    <color name="widget_surface_dark">#141B2A</color>
+    <color name="widget_date_surface_light">#002868</color>
+    <color name="widget_date_surface_dark">#123F8F</color>
+    <color name="widget_strip_surface_light">#DCE6F7</color>
+    <color name="widget_strip_surface_dark">#1B3A75</color>
 
     <color name="widget_surface">@color/widget_surface_light</color>
-    <color name="widget_text">#15181C</color>
-    <color name="widget_text_muted">#5B6470</color>
-    <color name="widget_divider">#ECEEF1</color>
-    <color name="widget_accent">#1E6B52</color>
+    <color name="widget_text">#12161E</color>
+    <color name="widget_text_muted">#566074</color>
+    <color name="widget_divider">#E8ECF3</color>
+    <color name="widget_accent">#002868</color>
     <color name="widget_date_surface">@color/widget_date_surface_light</color>
     <color name="widget_date_text">#FFFFFF</color>
     <color name="widget_strip_surface">@color/widget_strip_surface_light</color>
-    <color name="widget_strip_date">#14503D</color>
+    <color name="widget_strip_date">#002868</color>
 </resources>
