@@ -1,0 +1,165 @@
+package io.github.srobs_dev.namey.widget
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.widget.RemoteViews
+import io.github.srobs_dev.namey.MainActivity
+import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.NameDay
+import io.github.srobs_dev.namey.data.NameDayCalendar
+import io.github.srobs_dev.namey.localized
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
+
+class NameDayWidget : AppWidgetProvider() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_NEW_DAY,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_LOCALE_CHANGED,
+            -> {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, NameDayWidget::class.java))
+                if (ids.isNotEmpty()) onUpdate(context, manager, ids)
+            }
+        }
+    }
+
+    /** Android also calls this after a restart and after an app update, so the alarm is always set. */
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val content = WidgetContent(context)
+        ids.forEach { manager.updateAppWidget(it, content.viewsFor(manager.getAppWidgetOptions(it))) }
+        scheduleNextDay(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        options: Bundle,
+    ) {
+        manager.updateAppWidget(id, WidgetContent(context).viewsFor(options))
+    }
+
+    override fun onDisabled(context: Context) {
+        context.getSystemService(AlarmManager::class.java).cancel(newDayIntent(context))
+    }
+
+    private fun scheduleNextDay(context: Context) {
+        val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()
+        // RTC does not wake a sleeping phone: the update then runs as soon as it wakes up.
+        context.getSystemService(AlarmManager::class.java).setWindow(
+            AlarmManager.RTC,
+            midnight.toEpochMilli(),
+            MAX_DELAY.toMillis(),
+            newDayIntent(context),
+        )
+    }
+
+    private fun newDayIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, NameDayWidget::class.java).setAction(ACTION_NEW_DAY),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private companion object {
+        const val ACTION_NEW_DAY = "io.github.srobs_dev.namey.action.NEW_DAY"
+
+        // The shortest window Android accepts without the exact-alarm permission.
+        val MAX_DELAY: Duration = Duration.ofMinutes(10)
+    }
+}
+
+/** Fills the widget layouts with the names for today and tomorrow. */
+private class WidgetContent(private val context: Context) {
+    private val locale = context.resources.configuration.locales[0]
+    private val today: NameDay
+    private val tomorrow: NameDay
+
+    init {
+        val calendar = NameDayCalendar.load(context)
+        val date = LocalDate.now()
+        today = calendar.on(date)
+        tomorrow = calendar.on(date.plusDays(1))
+    }
+
+    fun viewsFor(options: Bundle): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return RemoteViews(
+                WidgetLayout.entries.associate {
+                    SizeF(it.minWidth.toFloat(), it.minHeight.toFloat()) to views(it)
+                },
+            )
+        }
+        fun size(key: String) = options.getInt(key)
+        val landscape = WidgetLayout.closestTo(
+            size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),
+            size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+        )
+        val portrait = WidgetLayout.closestTo(
+            size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+            size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+        )
+        return RemoteViews(views(landscape), views(portrait))
+    }
+
+    private fun views(layout: WidgetLayout) =
+        RemoteViews(context.packageName, layout.resource).apply {
+            setOnClickPendingIntent(android.R.id.background, openApp())
+            setTextViewText(R.id.widget_name, today.names(layout.nameSeparator))
+            if (layout.nameSeparator == "\n") {
+                setInt(R.id.widget_name, "setMaxLines", today.names.size.coerceAtLeast(1))
+            }
+            when (layout) {
+                WidgetLayout.COMPACT, WidgetLayout.SMALL -> setTextViewText(
+                    R.id.widget_date,
+                    context.getString(R.string.widget_small_date, today.date.localized("dM", locale)),
+                )
+
+                WidgetLayout.STRIP -> setTextViewText(
+                    R.id.widget_date,
+                    today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) },
+                )
+
+                WidgetLayout.MEDIUM -> {
+                    setTextViewText(R.id.widget_weekday, today.date.localized("EEE", locale))
+                    setTextViewText(R.id.widget_day, today.date.dayOfMonth.toString())
+                    setTextViewText(R.id.widget_month, today.date.localized("LLL", locale))
+                    setTextViewText(
+                        R.id.widget_label,
+                        context.resources.getQuantityString(
+                            R.plurals.today_label,
+                            today.names.size.coerceAtLeast(1),
+                        ),
+                    )
+                    setTextViewText(R.id.widget_tomorrow_label, context.getString(R.string.widget_tomorrow))
+                    setTextViewText(R.id.widget_tomorrow, tomorrow.names(", "))
+                }
+            }
+        }
+
+    private fun NameDay.names(separator: String): String =
+        names.joinToString(separator).ifEmpty { context.getString(R.string.nobody) }
+
+    private fun openApp(): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+}
