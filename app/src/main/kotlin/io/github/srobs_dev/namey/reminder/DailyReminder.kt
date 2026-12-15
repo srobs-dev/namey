@@ -43,7 +43,7 @@ class DailyReminder : BroadcastReceiver() {
             ),
         )
         val notification = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_calendar)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
                 context.resources.getQuantityString(
                     R.plurals.reminder_title,
