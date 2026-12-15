@@ -38,6 +38,8 @@
     <string name="settings_reminder">Daily reminder</string>
     <string name="settings_reminder_detail">Every day around %1$s</string>
     <string name="settings_reminder_time">Time</string>
+    <string name="settings_reminder_hour">Hour</string>
+    <string name="settings_reminder_minute">Minute</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="settings_reminder_blocked">Notifications are turned off for Namey on this phone.</string>

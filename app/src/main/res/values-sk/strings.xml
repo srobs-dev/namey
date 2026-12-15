@@ -41,6 +41,8 @@
     <string name="settings_reminder">Denné upozornenie</string>
     <string name="settings_reminder_detail">Každý deň okolo %1$s</string>
     <string name="settings_reminder_time">Čas</string>
+    <string name="settings_reminder_hour">Hodina</string>
+    <string name="settings_reminder_minute">Minúta</string>
     <string name="ok">OK</string>
     <string name="cancel">Zrušiť</string>
     <string name="settings_reminder_blocked">Upozornenia pre Namey sú v telefóne vypnuté.</string>

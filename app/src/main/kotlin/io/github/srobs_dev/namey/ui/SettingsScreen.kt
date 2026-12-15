@@ -22,19 +22,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDialog
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,7 +59,8 @@ import io.github.srobs_dev.namey.widget.NameDayWidget
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-private const val CLOCK_FACE_MIN_HEIGHT = 600
+// The reminder may come a few minutes late, so single minutes would promise too much.
+private const val MINUTE_STEP = 5
 private const val SOURCE_URL = "https://github.com/srobs-dev/namey"
 
 @Composable
@@ -196,33 +194,61 @@ private fun ReminderRow(settings: Settings) {
 
 /** Follows the phone's choice between the 12-hour and the 24-hour clock. */
 @Composable
-private fun LocalTime.localized(): String {
-    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+private fun LocalTime.localized(): String =
+    format(if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm")
+
+@Composable
+private fun LocalTime.format(skeleton: String): String {
     val locale = LocalConfiguration.current.locales[0]
     return format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onChoose: (LocalTime) -> Unit) {
-    val state = rememberTimePickerState(initial.hour, initial.minute, DateFormat.is24HourFormat(LocalContext.current))
-    TimePickerDialog(
+    var hour by rememberSaveable { mutableIntStateOf(initial.hour) }
+    var step by rememberSaveable { mutableIntStateOf(initial.minute / MINUTE_STEP) }
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val hours = List(24) {
+        if (is24Hour) "%02d".format(it) else LocalTime.of(it, 0).format("h")
+    }
+    val minutes = List(60 / MINUTE_STEP) { "%02d".format(it * MINUTE_STEP) }
+
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_reminder_time)) },
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Wheel(
+                    values = hours,
+                    initial = hour,
+                    description = stringResource(R.string.settings_reminder_hour),
+                    width = if (is24Hour) 88.dp else 120.dp,
+                    onSelect = { hour = it },
+                )
+                Text(":", style = MaterialTheme.typography.headlineMedium)
+                Wheel(
+                    values = minutes,
+                    initial = step,
+                    description = stringResource(R.string.settings_reminder_minute),
+                    width = 88.dp,
+                    onSelect = { step = it },
+                )
+            }
+        },
         confirmButton = {
-            TextButton(onClick = { onChoose(LocalTime.of(state.hour, state.minute)) }) {
+            TextButton(onClick = { onChoose(LocalTime.of(hour, step * MINUTE_STEP)) }) {
                 Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
-    ) {
-        // The clock face does not fit on small screens.
-        if (LocalConfiguration.current.screenHeightDp < CLOCK_FACE_MIN_HEIGHT) TimeInput(state) else TimePicker(state)
-    }
+    )
 }
-
 @Composable
 private fun AppearanceRow(appearance: Appearance, selected: Boolean, onSelect: () -> Unit) {
     Row(
