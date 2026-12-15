@@ -1,5 +1,6 @@
 package io.github.srobs_dev.namey.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,36 +44,38 @@ fun NameDayRow(
     val top = if (isFirst) CORNER else 0.dp
     val bottom = if (isLast) CORNER else 0.dp
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = if (isToday) colors.secondaryContainer else colors.surface,
-        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(
+                color = if (isToday) colors.secondaryContainer else colors.surface,
+                shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+            )
+            .padding(horizontal = 20.dp),
     ) {
-        Box(Modifier.padding(horizontal = 20.dp)) {
-            if (!isFirst) HorizontalDivider()
-            val modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(vertical = 12.dp)
-                .semantics(mergeDescendants = true) {}
-            val dateColor = if (isToday) colors.onSecondaryContainer else colors.onSurfaceVariant
-            if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
-                Column(modifier) {
-                    Text(
-                        text = listOfNotNull(date, detail).joinToString(" · "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = dateColor,
-                    )
-                    Names(nameDay)
-                }
-            } else {
-                Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Names(nameDay, Modifier.weight(1f).alignByBaseline())
-                    Column(Modifier.alignByBaseline(), horizontalAlignment = Alignment.End) {
-                        Text(date, style = MaterialTheme.typography.bodyMedium, color = dateColor)
-                        if (detail != null) {
-                            Text(detail, style = MaterialTheme.typography.bodySmall, color = dateColor)
-                        }
+        if (!isFirst) HorizontalDivider()
+        val modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(vertical = 12.dp)
+            .semantics(mergeDescendants = true) {}
+        val dateColor = if (isToday) colors.onSecondaryContainer else colors.onSurfaceVariant
+        if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            Column(modifier) {
+                Text(
+                    text = listOfNotNull(date, detail).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = dateColor,
+                )
+                Names(nameDay)
+            }
+        } else {
+            Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Names(nameDay, Modifier.weight(1f).alignByBaseline())
+                Column(Modifier.alignByBaseline(), horizontalAlignment = Alignment.End) {
+                    Text(date, style = MaterialTheme.typography.bodyMedium, color = dateColor)
+                    if (detail != null) {
+                        Text(detail, style = MaterialTheme.typography.bodySmall, color = dateColor)
                     }
                 }
             }

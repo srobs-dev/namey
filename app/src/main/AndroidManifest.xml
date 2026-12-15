@@ -13,6 +13,7 @@
         android:theme="@style/Theme.Namey">
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>

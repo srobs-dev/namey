@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,8 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.srobs_dev.namey.localized
@@ -77,8 +81,23 @@ fun SingleLineText(text: String, style: TextStyle) {
         text = text,
         style = style,
         maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+        autoSize = ShrinkToFit(style.fontSize),
     )
+}
+
+/** Tries the full size first. It nearly always fits, which keeps long lists fast. */
+private data class ShrinkToFit(val fullSize: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        fun fits(size: TextUnit) = !performLayout(constraints, text, size).hasVisualOverflow
+        if (fits(fullSize)) return fullSize
+        var fitting = 8f
+        var tooLarge = fullSize.value
+        while (tooLarge - fitting > 0.25f) {
+            val middle = (fitting + tooLarge) / 2
+            if (fits(middle.sp)) fitting = middle else tooLarge = middle
+        }
+        return fitting.sp
+    }
 }
 
 /** Formats the date in the language the app is shown in. */

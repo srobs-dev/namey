@@ -28,6 +28,7 @@ import io.github.srobs_dev.namey.localized
 import io.github.srobs_dev.namey.setAlarm
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.concurrent.thread
 
 class NameDayWidget : AppWidgetProvider() {
 
@@ -41,7 +42,13 @@ class NameDayWidget : AppWidgetProvider() {
             -> {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(ComponentName(context, NameDayWidget::class.java))
-                if (ids.isNotEmpty()) onUpdate(context, manager, ids)
+                if (ids.isEmpty()) return
+                // Measuring the names takes a while and must not hold up the open app.
+                val result = goAsync()
+                thread {
+                    onUpdate(context, manager, ids)
+                    result.finish()
+                }
             }
         }
     }

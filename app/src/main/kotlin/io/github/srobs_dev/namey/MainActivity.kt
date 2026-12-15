@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDayCalendar
@@ -37,9 +38,11 @@ class MainActivity : ComponentActivity() {
                 Appearance.LIGHT -> false
                 Appearance.DARK -> true
             }
-            // Keeps the icons in the system bars readable.
+            // Keeps the icons in the system bars readable. Android asks again after the phone's theme
+            // changes, so the answer has to be the latest one.
+            val latestDarkTheme by rememberUpdatedState(darkTheme)
             DisposableEffect(darkTheme) {
-                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { latestDarkTheme }
                 enableEdgeToEdge(bars, bars)
                 onDispose {}
             }
