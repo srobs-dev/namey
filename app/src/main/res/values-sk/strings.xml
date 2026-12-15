@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_label">Dnes má meniny</string>
+    <string name="calendar_missing">Kalendár čoskoro pribudne</string>
+</resources>

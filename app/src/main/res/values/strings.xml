@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Namey</string>
+    <string name="today_label">Name day today</string>
+    <string name="calendar_missing">Calendar coming soon</string>
+</resources>

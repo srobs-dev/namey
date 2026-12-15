@@ -1,0 +1,17 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+captures/
+.cxx/
+
+# Machine-specific settings
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+keystore.properties
