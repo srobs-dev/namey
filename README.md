@@ -4,13 +4,21 @@ Open-source Android app and home-screen widget that shows whose name day it is t
 
 Works offline, with no ads, no tracking and no Google services.
 
-> Early development: the project builds, but the calendar and the widget are not in yet.
+> Early development: the Slovak calendar and the Today screen work, the widget is not in yet.
 
 ## Planned for the first version
 
-- Slovak name-day calendar (other countries later)
-- Today screen, search and settings
-- Home-screen widget that updates at midnight
+- [x] Slovak name-day calendar (other countries later)
+- [x] Today screen
+- [ ] Home-screen widget that updates at midnight
+- [ ] Search and settings
+
+## Calendar data
+
+Calendars are JSON files in `app/src/main/assets/calendars/`, one per country.
+
+The Slovak one follows the [official calendar](https://www.culture.gov.sk/sk/oficialne-kalendarium)
+of the Ministry of Culture of the Slovak Republic, 2025 edition.
 
 ## Building
 
@@ -20,4 +28,4 @@ Requires JDK 17 or newer and Android SDK platform 37.
 ./gradlew assembleDebug
 ```
 
-The APK ends up in `app/build/outputs/apk/debug/`.
+The APK ends up in `app/build/outputs/apk/debug/`. Run the tests with `./gradlew testDebugUnitTest`.

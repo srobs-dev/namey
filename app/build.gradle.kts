@@ -45,4 +45,13 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+    // Local tests only get stubs of Android's built-in org.json.
+    testImplementation(libs.org.json)
+}
+
+tasks.withType<Test>().configureEach {
+    // The tests read the calendars straight from disk.
+    inputs.dir("src/main/assets/calendars").withPathSensitivity(PathSensitivity.RELATIVE)
 }

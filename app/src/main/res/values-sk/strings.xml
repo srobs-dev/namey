@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="today_label">Dnes má meniny</string>
-    <string name="calendar_missing">Kalendár čoskoro pribudne</string>
+    <plurals name="today_label">
+        <item quantity="one">Dnes má meniny</item>
+        <item quantity="few">Dnes majú meniny</item>
+        <item quantity="many">Dnes má meniny</item>
+        <item quantity="other">Dnes má meniny</item>
+    </plurals>
+    <string name="today_nobody">Dnes nemá meniny nikto</string>
+    <string name="nobody">Nikto</string>
+    <string name="congratulate">Zablahoželať</string>
+    <string name="congratulation_text">Všetko najlepšie k meninám!</string>
+    <string name="tomorrow">Zajtra, %1$s</string>
+    <string name="upcoming">Najbližšie meniny</string>
 </resources>

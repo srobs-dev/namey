@@ -3,38 +3,50 @@ package io.github.srobs_dev.namey.ui
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.NameDay
+import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.format.DateTimeFormatter
 
-@Composable
-fun TodayScreen(today: LocalDate) {
-    val locale = LocalConfiguration.current.locales[0]
-    val date = remember(today, locale) {
-        val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-        today.format(DateTimeFormatter.ofPattern(pattern, locale))
-            .replaceFirstChar { it.titlecase(locale) }
-    }
+private const val UPCOMING_COUNT = 5
 
+@Composable
+fun TodayScreen(today: LocalDate, calendar: NameDayCalendar, onCongratulate: () -> Unit) {
     Scaffold { innerPadding ->
         Column(
             modifier = Modifier
@@ -44,47 +56,170 @@ fun TodayScreen(today: LocalDate) {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Header(today)
+            TodayCard(calendar.on(today), onCongratulate)
+            TomorrowCard(calendar.on(today.plusDays(1)))
+            UpcomingList(calendar.upcoming(today.plusDays(2), UPCOMING_COUNT))
+        }
+    }
+}
+
+@Composable
+private fun Header(today: LocalDate) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = today.localized("EEEEdMMMM").replaceFirstChar { it.titlecase() },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
+    val names = nameDay.names
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.primary,
+        shape = RoundedCornerShape(28.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            if (names.isEmpty()) {
                 Text(
-                    text = date,
+                    text = stringResource(R.string.today_nobody),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            } else {
+                Text(
+                    text = pluralStringResource(R.plurals.today_label, names.size),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(28.dp),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                Column {
+                    names.forEach { name ->
+                        Text(
+                            text = name,
+                            style = if (names.size == 1) {
+                                MaterialTheme.typography.displayMedium
+                            } else {
+                                MaterialTheme.typography.displaySmall
+                            },
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                Button(
+                    onClick = onCongratulate,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.onPrimary,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
                 ) {
-                    Text(
-                        text = stringResource(R.string.today_label),
-                        style = MaterialTheme.typography.bodyMedium,
+                    Icon(
+                        painter = painterResource(R.drawable.ic_share),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
-                    // TODO: show today's names once the calendar data is in.
-                    Text(
-                        text = stringResource(R.string.calendar_missing),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.congratulate))
                 }
             }
         }
     }
 }
 
-@Preview(locale = "sk")
+@Composable
+private fun TomorrowCard(nameDay: NameDay) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 20.dp, vertical = 18.dp)
+                .semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.tomorrow, nameDay.date.localized("dM")),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = nameDay.names.joinToString().ifEmpty { stringResource(R.string.nobody) },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpcomingList(nameDays: List<NameDay>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(R.string.upcoming),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                nameDays.forEachIndexed { index, nameDay ->
+                    if (index > 0) HorizontalDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 8.dp)
+                            .semantics(mergeDescendants = true) {},
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = nameDay.names.joinToString(),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = nameDay.date.localized("EEEdM"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Formats the date with the fields in [skeleton], ordered the way the current language does it. */
+@Composable
+private fun LocalDate.localized(skeleton: String): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(this, skeleton, locale) {
+        format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+    }
+}
+
+@Preview(locale = "sk", heightDp = 844)
 @Composable
 private fun TodayScreenPreview() {
+    val names = listOf(listOf("Adam", "Eva"), emptyList(), listOf("Štefan"), listOf("Filoména"))
+    val calendar = NameDayCalendar(
+        names.withIndex().associate { (i, value) -> MonthDay.of(12, 24 + i) to value },
+    )
     NameyTheme {
-        TodayScreen(LocalDate.of(2026, 12, 15))
+        TodayScreen(LocalDate.of(2026, 12, 24), calendar, onCongratulate = {})
     }
 }

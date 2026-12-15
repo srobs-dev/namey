@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Namey</string>
-    <string name="today_label">Name day today</string>
-    <string name="calendar_missing">Calendar coming soon</string>
+    <plurals name="today_label">
+        <item quantity="one">Name day today</item>
+        <item quantity="other">Name days today</item>
+    </plurals>
+    <string name="today_nobody">No name day today</string>
+    <string name="nobody">No name day</string>
+    <string name="congratulate">Congratulate</string>
+    <string name="congratulation_text">Happy name day!</string>
+    <string name="tomorrow">Tomorrow, %1$s</string>
+    <string name="upcoming">Coming up</string>
 </resources>
