@@ -3,7 +3,6 @@ package io.github.srobs_dev.namey.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,8 +51,10 @@ fun TodayScreen(
     ScreenColumn(modifier) {
         Logo()
         TodayCard(calendar.on(today), onCongratulate)
-        TomorrowCard(calendar.on(today.plusDays(1)))
-        UpcomingList(calendar.upcoming(today.plusDays(2), UPCOMING_COUNT))
+        UpcomingList(
+            tomorrow = calendar.on(today.plusDays(1)),
+            later = calendar.upcoming(today.plusDays(2), UPCOMING_COUNT),
+        )
     }
 }
 
@@ -108,15 +110,20 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
                         text = pluralStringResource(R.plurals.today_label, names.size),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    names.forEach { name ->
-                        SingleLineText(
-                            text = name,
-                            style = if (names.size == 1) {
-                                MaterialTheme.typography.displayMedium
-                            } else {
-                                MaterialTheme.typography.displaySmall
-                            }.copy(fontWeight = FontWeight.Bold),
-                        )
+                    val typography = MaterialTheme.typography
+                    val style = when (names.size) {
+                        1 -> typography.displayMedium
+                        2, 3 -> typography.headlineMedium
+                        else -> typography.titleLarge
+                    }.copy(fontWeight = FontWeight.Bold)
+                    names.forEachIndexed { index, name ->
+                        if (index > 0) HorizontalDivider(color = LocalContentColor.current.copy(alpha = 0.24f))
+                        Box(
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            SingleLineText(name.text, style)
+                        }
                     }
                 }
                 Button(
@@ -140,58 +147,24 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
     }
 }
 
+/** Tomorrow, even when it has no names, and the next days that have some. */
 @Composable
-private fun TomorrowCard(nameDay: NameDay) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 18.dp)
-                .semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.tomorrow, nameDay.date.localized("dM")),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun UpcomingList(tomorrow: NameDay, later: List<NameDay>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionTitle(stringResource(R.string.upcoming))
+        Column {
+            NameDayRow(
+                nameDay = tomorrow,
+                date = stringResource(R.string.when_tomorrow),
+                isFirst = true,
+                isLast = later.isEmpty(),
             )
-            Text(
-                text = nameDay.names.joinToString().ifEmpty { stringResource(R.string.nobody) },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
-
-@Composable
-private fun UpcomingList(nameDays: List<NameDay>) {
-    Section(stringResource(R.string.upcoming)) {
-        nameDays.forEachIndexed { index, nameDay ->
-            if (index > 0) HorizontalDivider()
-            // On narrow screens the date moves below the names.
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .padding(vertical = 8.dp)
-                    .semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.Center,
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = nameDay.names.joinToString(),
-                    modifier = Modifier.padding(end = 16.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = nameDay.date.localized("EEEdM"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            later.forEachIndexed { index, nameDay ->
+                NameDayRow(
+                    nameDay = nameDay,
+                    date = nameDay.date.localized("EEEdM"),
+                    isFirst = false,
+                    isLast = index == later.lastIndex,
                 )
             }
         }
@@ -203,7 +176,8 @@ private fun UpcomingList(nameDays: List<NameDay>) {
 private fun TodayScreenPreview() {
     val names = listOf(listOf("Adam", "Eva"), emptyList(), listOf("Štefan"), listOf("Filoména"))
     val calendar = NameDayCalendar(
-        names.withIndex().associate { (i, value) -> MonthDay.of(12, 24 + i) to value },
+        country = "SK",
+        days = names.withIndex().associate { (i, value) -> MonthDay.of(12, 24 + i) to value },
     )
     NameyTheme {
         NameyApp(

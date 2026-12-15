@@ -39,6 +39,5 @@
         android:maxLines="1"
         android:textColor="@color/widget_text"
         android:layout_marginStart="12dp"
-        android:gravity="center_vertical|end"
-        android:textStyle="bold" />
+        android:gravity="center_vertical|end" />
 </LinearLayout>

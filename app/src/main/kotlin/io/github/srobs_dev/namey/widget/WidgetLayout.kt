@@ -6,18 +6,16 @@ import io.github.srobs_dev.namey.R
 /**
  * Widget layouts with the smallest size, in dp, that each one is meant for.
  *
- * All text shrinks to fit. Names are either all on one line or each on its own line, with no
- * spare lines, so a long name gets smaller instead of breaking in the middle.
+ * A name never breaks in the middle: it gets smaller, and names that do not fit are only counted.
  */
 enum class WidgetLayout(
     val minWidth: Int,
     val minHeight: Int,
     @param:LayoutRes val resource: Int,
     @param:LayoutRes val fixedResource: Int,
-    val nameSeparator: String = ", ",
 ) {
     COMPACT(110, 40, R.layout.widget_small, R.layout.widget_small_fixed),
-    SMALL(110, 80, R.layout.widget_small, R.layout.widget_small_fixed, nameSeparator = "\n"),
+    SQUARE(110, 80, R.layout.widget_square, R.layout.widget_square_fixed),
     STRIP(250, 40, R.layout.widget_strip, R.layout.widget_strip_fixed),
     MEDIUM(250, 110, R.layout.widget_medium, R.layout.widget_medium_fixed),
     ;
@@ -35,3 +33,9 @@ enum class WidgetLayout(
                 ?: COMPACT
     }
 }
+
+/**
+ * How many of [count] names to show when there is room for [rows] of them. If some are left out,
+ * the last row is for their number.
+ */
+fun namesInRows(count: Int, rows: Int): Int = if (count <= rows) count else (rows - 1).coerceAtLeast(1)

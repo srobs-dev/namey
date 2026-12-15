@@ -6,7 +6,8 @@
     android:background="@drawable/widget_background"
     android:baselineAligned="false"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
 
     <LinearLayout
         android:id="@+id/widget_date_box"
@@ -78,86 +79,92 @@
         <TextView
             android:id="@+id/widget_label"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="3"
-            android:autoSizeMaxTextSize="13sp"
-            android:autoSizeMinTextSize="8dp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
+            android:layout_height="wrap_content"
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
+            android:text="@string/widget_preview_label"
             android:textColor="@color/widget_text_muted"
-            android:gravity="center_vertical"
-            android:text="@string/widget_preview_label" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/widget_name"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="6"
+            android:layout_weight="1"
             android:autoSizeMaxTextSize="32sp"
             android:autoSizeMinTextSize="8dp"
             android:autoSizeStepGranularity="1sp"
             android:autoSizeTextType="uniform"
             android:ellipsize="end"
+            android:gravity="center_vertical"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/widget_text"
-            android:gravity="center_vertical"
             android:text="@string/widget_preview_name"
+            android:textColor="@color/widget_text"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_more"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <ListView
+            android:id="@+id/widget_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="2dp"
+            android:layout_weight="1"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:listSelector="@android:color/transparent"
+            android:scrollbars="none"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/widget_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:background="@color/widget_divider"
             android:importantForAccessibility="no" />
 
         <LinearLayout
             android:id="@+id/widget_tomorrow_row"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="6dp"
-            android:layout_weight="3"
-            android:baselineAligned="false"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_tomorrow_label"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="8dp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:ellipsize="end"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
+                android:text="@string/widget_tomorrow"
                 android:textColor="@color/widget_text_muted"
-                android:gravity="center_vertical"
-                android:text="@string/widget_tomorrow" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widget_tomorrow"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="2"
-                android:autoSizeMaxTextSize="14sp"
-                android:autoSizeMinTextSize="8dp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
                 android:ellipsize="end"
+                android:gravity="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:layout_marginStart="8dp"
-                android:gravity="center_vertical|end"
                 android:text="@string/widget_preview_tomorrow"
-                android:textStyle="bold" />
+                android:textColor="@color/widget_text"
+                android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

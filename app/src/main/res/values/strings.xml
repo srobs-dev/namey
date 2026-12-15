@@ -9,7 +9,6 @@
     <string name="nobody">No name day</string>
     <string name="congratulate">Congratulate</string>
     <string name="congratulation_text">Happy name day!</string>
-    <string name="tomorrow">Tomorrow, %1$s</string>
     <string name="upcoming">Coming up</string>
 
     <string name="tab_today">Today</string>
@@ -21,7 +20,6 @@
     <string name="search_clear">Clear</string>
     <string name="search_results">Results (%1$d)</string>
     <string name="search_empty">This name is not in the Slovak calendar.</string>
-    <string name="when_today">today</string>
     <string name="when_tomorrow">tomorrow</string>
     <plurals name="when_days">
         <item quantity="one">in %1$d day</item>
@@ -59,11 +57,15 @@
 
     <string name="widget_description">Whose name day it is today and tomorrow</string>
     <string name="widget_small_date">%1$s · name day</string>
+    <plurals name="widget_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_preview_label">Name day today</string>
     <string name="widget_preview_weekday">Tue</string>
     <string name="widget_preview_day" translatable="false">15</string>
     <string name="widget_preview_month">Dec</string>
     <string name="widget_preview_name" translatable="false">Ivica</string>
-    <string name="widget_preview_tomorrow" translatable="false">Albína</string>
+    <string name="widget_preview_tomorrow" translatable="false"><b>Albína</b></string>
 </resources>

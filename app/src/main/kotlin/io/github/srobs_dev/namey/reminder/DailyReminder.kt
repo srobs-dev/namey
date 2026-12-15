@@ -31,8 +31,8 @@ class DailyReminder : BroadcastReceiver() {
         if (!manager.areNotificationsEnabled()) return
 
         val calendar = NameDayCalendar.load(context)
-        val today = calendar.on(LocalDate.now()).names
-        val tomorrow = calendar.on(LocalDate.now().plusDays(1)).names
+        val today = calendar.on(LocalDate.now()).names.map { it.text }
+        val tomorrow = calendar.on(LocalDate.now().plusDays(1)).names.map { it.text }
         if (today.isEmpty()) return
 
         manager.createNotificationChannel(

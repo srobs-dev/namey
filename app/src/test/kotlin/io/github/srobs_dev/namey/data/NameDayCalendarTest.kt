@@ -16,7 +16,9 @@ class NameDayCalendarTest {
         .map(calendar::on)
         .toList()
 
-    private fun namesOn(month: Int, day: Int) = calendar.on(LocalDate.of(2028, month, day)).names
+    private fun namesOn(month: Int, day: Int) = calendar.on(LocalDate.of(2028, month, day)).texts()
+
+    private fun NameDay.texts() = names.map { it.text }
 
     @Test
     fun `only the four official days have no names`() {
@@ -29,7 +31,7 @@ class NameDayCalendarTest {
 
     @Test
     fun `no name is listed twice`() {
-        val repeated = leapYear.flatMap { it.names }.groupingBy { it }.eachCount().filterValues { it > 1 }
+        val repeated = leapYear.flatMap { it.texts() }.groupingBy { it }.eachCount().filterValues { it > 1 }
         assertTrue("Repeated: $repeated", repeated.isEmpty())
     }
 
@@ -55,7 +57,7 @@ class NameDayCalendarTest {
         val found = calendar.search(" lub", LocalDate.of(2026, 12, 15))
         assertEquals(
             listOf("Ľubica", "Ľubomíra", "Ľubomír", "Ľuboslav", "Ľuboslava", "Ľubor", "Ľuboš"),
-            found.map { it.name },
+            found.flatMap { it.texts() },
         )
         assertEquals(LocalDate.of(2027, 3, 17), found.first().date)
     }
@@ -63,7 +65,17 @@ class NameDayCalendarTest {
     @Test
     fun `search finds today as today`() {
         val today = LocalDate.of(2026, 12, 15)
-        assertEquals(listOf(NameMatch("Ivica", today)), calendar.search("IVICA", today))
+        assertEquals(
+            listOf(NameDay(today, listOf(Name("Ivica", setOf("SK"))))),
+            calendar.search("IVICA", today),
+        )
+    }
+
+    @Test
+    fun `search keeps the found names of one day together and leaves out the others`() {
+        val today = LocalDate.of(2027, 3, 10)
+        assertEquals(listOf("Branislav", "Bronislav", "Bruno"), calendar.search("br", today).first().texts())
+        assertEquals(listOf("Angelika"), calendar.search("angelik", today).single().texts())
     }
 
     @Test
@@ -82,6 +94,6 @@ class NameDayCalendarTest {
     @Test
     fun `upcoming leaves out 29 February in ordinary years`() {
         val upcoming = calendar.upcoming(LocalDate.of(2027, 2, 28), 2)
-        assertEquals(listOf("Zlatica", "Albín"), upcoming.flatMap { it.names })
+        assertEquals(listOf("Zlatica", "Albín"), upcoming.flatMap { it.texts() })
     }
 }

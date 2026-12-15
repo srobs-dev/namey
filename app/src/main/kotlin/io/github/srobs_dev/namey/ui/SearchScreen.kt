@@ -1,19 +1,15 @@
 package io.github.srobs_dev.namey.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,19 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDayCalendar
-import io.github.srobs_dev.namey.data.NameMatch
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -84,20 +76,33 @@ fun SearchScreen(today: LocalDate, calendar: NameDayCalendar, modifier: Modifier
                     Box(Modifier.padding(top = 16.dp)) { Hint(stringResource(R.string.search_empty)) }
                 }
 
-                else -> item(key = "results") {
-                    Box(Modifier.padding(top = 16.dp)) {
-                        Section(stringResource(R.string.search_results, matches.size)) {
-                            matches.forEachIndexed { index, match ->
-                                if (index > 0) HorizontalDivider()
-                                MatchRow(match, today)
-                            }
+                else -> {
+                    item(key = "results") {
+                        Box(Modifier.padding(top = 16.dp, bottom = 12.dp)) {
+                            SectionTitle(stringResource(R.string.search_results, matches.sumOf { it.names.size }))
                         }
+                    }
+                    itemsIndexed(matches) { index, match ->
+                        val isToday = match.date == today
+                        NameDayRow(
+                            nameDay = match,
+                            date = if (isToday) {
+                                stringResource(R.string.tab_today)
+                            } else {
+                                match.date.localized("EEEdM")
+                            },
+                            isFirst = index == 0,
+                            isLast = index == matches.lastIndex,
+                            isToday = isToday,
+                            detail = if (isToday) null else daysUntil(match.date, today),
+                        )
                     }
                 }
             }
         }
     }
 }
+
 @Composable
 private fun NameField(query: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(
@@ -138,40 +143,8 @@ private fun Hint(text: String) {
 }
 
 @Composable
-private fun MatchRow(match: NameMatch, today: LocalDate) {
-    FlowRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp)
-            .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.Center,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.padding(end = 16.dp)) {
-            SingleLineText(
-                text = match.name,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Text(
-                text = daysUntil(match.date, today),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(
-            text = match.date.localized("dM"),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
-@Composable
 private fun daysUntil(date: LocalDate, today: LocalDate): String =
     when (val days = ChronoUnit.DAYS.between(today, date).toInt()) {
-        0 -> stringResource(R.string.when_today)
         1 -> stringResource(R.string.when_tomorrow)
         else -> pluralStringResource(R.plurals.when_days, days, days)
     }

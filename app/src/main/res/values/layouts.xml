@@ -5,6 +5,7 @@
 -->
 <resources>
     <item name="widget_small_fixed" type="layout">@layout/widget_small</item>
+    <item name="widget_square_fixed" type="layout">@layout/widget_square</item>
     <item name="widget_strip_fixed" type="layout">@layout/widget_strip</item>
     <item name="widget_medium_fixed" type="layout">@layout/widget_medium</item>
 </resources>
