@@ -99,7 +99,7 @@ fun SettingsScreen(
             HorizontalDivider()
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
             HorizontalDivider()
-            InfoRow(stringResource(R.string.settings_license), "GPL-3.0")
+            InfoRow(stringResource(R.string.settings_license), "MIT")
             HorizontalDivider()
             InfoRow(
                 title = stringResource(R.string.settings_source),

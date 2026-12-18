@@ -34,4 +34,4 @@ The APK ends up in `app/build/outputs/apk/debug/`. Run the tests with `./gradlew
 
 ## License
 
-Namey is free software under the [GNU General Public License, version 3](LICENSE).
+Namey is open source under the [MIT License](LICENSE).
