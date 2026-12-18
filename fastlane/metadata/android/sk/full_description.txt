@@ -1,0 +1,13 @@
+Namey ukáže, kto má dnes meniny. Je malá, funguje bez internetu, nemá reklamy a nikoho nesleduje.
+
+- Dnešné mená na prvý pohľad a pod nimi najbližšie meniny
+- Widget na ploche, ktorý sa o polnoci sám prepne a prispôsobí sa veľkosti, akú mu dáte
+- Hľadanie mena s diakritikou aj bez nej
+- Celý rok v jednom zozname
+- Denné upozornenie v čase, ktorý si vyberiete, ak ho chcete
+- Svetlý aj tmavý vzhľad
+- Po slovensky a po anglicky
+
+Namey má zatiaľ oficiálny slovenský kalendár. Ďalšie krajiny sú v pláne.
+
+Appka nemá prístup na internet a nič o vás nezbiera.

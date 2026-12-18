@@ -1,26 +1,58 @@
 # Namey
 
-Open-source Android app and home-screen widget that shows whose name day it is today.
+Whose name day is it today? Namey shows it in a small Android app and on your home screen.
 
-Works offline, with no ads, no tracking and no Google services.
+It works offline, with no ads, no tracking and no Google services.
 
-> Early development: the app works, but nothing has been released yet.
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Today's names and the next name days">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Searching for a name">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="The whole year in dark appearance">
+</p>
 
-## Planned for the first version
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="48%" alt="The home-screen widget">
+</p>
 
-- [x] Slovak name-day calendar (other countries later)
-- [x] Today screen
-- [x] Home-screen widget that updates after midnight
-- [x] Search and settings
-- [x] Optional daily reminder
-- [x] Browsing the whole calendar
+## Features
+
+- Today's names and the name days coming up next
+- Home-screen widget that changes at midnight and adapts to its size
+- Search with or without diacritics, and the whole year in one list
+- Optional daily reminder at a time you choose
+- Light and dark appearance
+- English and Slovak
+
+For now, Namey has the Slovak name-day calendar. Calendars for other countries are planned.
+
+## Install
+
+Nothing has been released yet. The first version will be available from:
+
+- [GitHub Releases](https://github.com/srobs-dev/namey/releases)
+- [Obtainium](https://obtainium.imranr.dev/), by adding `https://github.com/srobs-dev/namey`
+- Zapstore
+- F-Droid
+
+Namey needs Android 8 or newer.
+
+## Permissions
+
+Namey has no internet permission. It only asks for what the widget and the reminder need:
+
+| Permission | Why |
+| --- | --- |
+| Notifications | The daily reminder. Android asks when you turn it on. |
+| Exact alarms | To change the widget at midnight and remind you on time. |
+| Run at startup | To set the reminder again after the phone restarts. |
 
 ## Calendar data
 
 Calendars are JSON files in `app/src/main/assets/calendars/`, one per country.
 
 The Slovak one follows the [official calendar](https://www.culture.gov.sk/sk/oficialne-kalendarium)
-of the Ministry of Culture of the Slovak Republic, 2025 edition.
+of the Ministry of Culture of the Slovak Republic, 2025 edition. If you find a mistake, please
+[open an issue](https://github.com/srobs-dev/namey/issues).
 
 ## Building
 
@@ -31,6 +63,13 @@ Requires JDK 17 or newer and Android SDK platform 37.
 ```
 
 The APK ends up in `app/build/outputs/apk/debug/`. Run the tests with `./gradlew testDebugUnitTest`.
+
+## Support
+
+Namey is free. If you like it, you can send a small thank-you:
+
+- Lightning: `srobs-dev@cake.cash`
+- Bitcoin: `bc1qu7gmw8e6c7qzx50sgrs8uj53ynw85xhsg83y46`
 
 ## License
 
