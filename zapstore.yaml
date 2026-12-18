@@ -1,0 +1,4 @@
+repository: https://github.com/srobs-dev/namey
+metadata_sources:
+    - fastlane
+    - github
