@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#2A2226" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|right" android:width="70dp" android:height="70dp" android:drawable="@drawable/wt_pastel_square_deco_dark" />
+</layer-list>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="168dp"
+    android:height="163dp"
+    android:viewportWidth="168"
+    android:viewportHeight="163"
+    tools:ignore="VectorRaster,VectorPath">
+    <path android:strokeColor="#F3C48C" android:strokeWidth="1.8" android:strokeLineJoin="round" android:pathData="M168,24H158L148,34V163M168,40H166L160,46V74M168,92L160,100V163M136,163V120M124,163V142L112,130H0M112,163V150L104,142H40M100,163V158L96,154H0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M160.00,78.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+    <path android:strokeColor="#F3C48C" android:strokeWidth="1.8" android:strokeLineJoin="round" android:pathData="M160.00,78.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M136.00,116.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+    <path android:strokeColor="#F3C48C" android:strokeWidth="1.8" android:strokeLineJoin="round" android:pathData="M136.00,116.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M36.00,142.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+    <path android:strokeColor="#F3C48C" android:strokeWidth="1.8" android:strokeLineJoin="round" android:pathData="M36.00,142.00m-4.00,0a4.00,4.00 0 1,0 8.00,0a4.00,4.00 0 1,0 -8.00,0z" />
+</vector>

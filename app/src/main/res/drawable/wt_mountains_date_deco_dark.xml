@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="76dp"
+    android:height="160dp"
+    android:viewportWidth="76"
+    android:viewportHeight="160"
+    tools:ignore="VectorRaster,VectorPath">
+    <path android:fillColor="#99F3E9D2" android:pathData="M64.00,12.00m-4.50,0a4.50,4.50 0 1,0 9.00,0a4.50,4.50 0 1,0 -9.00,0z" />
+    <path android:fillColor="#31545E" android:pathData="M0.0,129.5L7.6,123.3L13.7,126.4L24.3,114.2L30.4,119.3L39.5,106.0L44.1,109.1L53.2,92.8L58.5,100.9L63.8,95.9L70.7,106.0L76.0,102.0V160H0Z" />
+    <path android:fillColor="#213F48" android:pathData="M0.0,140.7L9.1,135.6L16.7,139.6L28.9,128.4L35.7,133.5L45.6,119.3L51.7,125.4L60.8,112.1L66.9,120.3L76.0,115.2V160H0Z" />
+</vector>

@@ -30,7 +30,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-class MainActivity : ComponentActivity() {
+class NameyActivity : ComponentActivity() {
     private var today by mutableStateOf(LocalDate.now())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         val settings = Settings(this)
         setContent {
             var appearance by remember { mutableStateOf(settings.appearance) }
+            var theme by remember { mutableStateOf(settings.theme) }
             val darkTheme = when (appearance) {
                 Appearance.SYSTEM -> isSystemInDarkTheme()
                 Appearance.LIGHT -> false
@@ -58,7 +59,7 @@ class MainActivity : ComponentActivity() {
                 delay(Duration.between(Instant.now(), tomorrow).toMillis() + 1)
                 today = LocalDate.now()
             }
-            NameyTheme(darkTheme) {
+            NameyTheme(theme, darkTheme) {
                 NameyApp(
                     today = today,
                     calendar = calendar,
@@ -68,6 +69,12 @@ class MainActivity : ComponentActivity() {
                         appearance = it
                         settings.appearance = it
                         setLaunchScreen(it)
+                        NameDayWidget.refresh(this)
+                    },
+                    theme = theme,
+                    onThemeChange = {
+                        theme = it
+                        settings.theme = it
                         NameDayWidget.refresh(this)
                     },
                 )

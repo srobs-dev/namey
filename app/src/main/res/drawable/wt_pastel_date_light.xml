@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#00000000" />
+            <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" android:bottomRightRadius="0dp" android:bottomLeftRadius="0dp" />
+        </shape>
+    </item>
+    <item android:bottom="7.2dp">
+        <shape>
+            <solid android:color="#F7D4D2" />
+            <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" android:bottomRightRadius="0dp" android:bottomLeftRadius="0dp" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|left" android:width="76dp" android:height="14.4dp" android:drawable="@drawable/wt_pastel_date_scallops_light" />
+    <item android:gravity="top|left" android:width="76dp" android:height="50dp" android:drawable="@drawable/wt_pastel_date_deco_light" />
+</layer-list>

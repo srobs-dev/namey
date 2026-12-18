@@ -4,10 +4,13 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,81 +18,86 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-
-// Deep blue and white, after the colors of the Tampa Bay Lightning.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF002868),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF002868),
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFF002868),
-    tertiary = Color(0xFF5F8FE6),
-    secondaryContainer = Color(0xFFDCE6F7),
-    onSecondaryContainer = Color(0xFF002868),
-    background = Color(0xFFF4F6FA),
-    onBackground = Color(0xFF12161E),
-    surface = Color.White,
-    onSurface = Color(0xFF12161E),
-    onSurfaceVariant = Color(0xFF566074),
-    surfaceContainerHigh = Color(0xFFFCFDFF),
-    surfaceContainerHighest = Color(0xFFE8ECF3),
-    outline = Color(0xFF68738A),
-    outlineVariant = Color(0xFFE8ECF3),
-)
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA9C4F5),
-    onPrimary = Color(0xFF001B47),
-    primaryContainer = Color(0xFF123F8F),
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFFDCE6F7),
-    tertiary = Color(0xFFA9C4F5),
-    secondaryContainer = Color(0xFF1B3A75),
-    onSecondaryContainer = Color(0xFFDCE6F7),
-    background = Color(0xFF0A0F1A),
-    onBackground = Color(0xFFE4E8F0),
-    surface = Color(0xFF141B2A),
-    onSurface = Color(0xFFE4E8F0),
-    onSurfaceVariant = Color(0xFFA6B0C3),
-    surfaceContainerHigh = Color(0xFF1A2233),
-    surfaceContainerHighest = Color(0xFF28324A),
-    outline = Color(0xFF8590A6),
-    outlineVariant = Color(0xFF28324A),
-)
+import androidx.compose.ui.text.TextStyle
+import io.github.srobs_dev.namey.data.Theme
 
 private const val FADE_MILLIS = 350
 
-/** Changing [darkTheme] fades a picture of the old colors out over the new ones. */
+/** Changing the theme or [darkTheme] fades a picture of the old look out over the new one. */
 @Composable
-fun NameyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    var shownDarkTheme by remember { mutableStateOf(darkTheme) }
-    var oldColors by remember { mutableStateOf<ImageBitmap?>(null) }
-    val oldColorsAlpha = remember { Animatable(0f) }
+fun NameyTheme(
+    theme: Theme = Theme.BLUE,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val look = Look(theme, darkTheme)
+    var shownLook by remember { mutableStateOf(look) }
+    var oldLook by remember { mutableStateOf<ImageBitmap?>(null) }
+    val oldLookAlpha = remember { Animatable(0f) }
     val screen = rememberGraphicsLayer()
-    LaunchedEffect(darkTheme) {
-        if (darkTheme != shownDarkTheme) {
-            oldColors = screen.toImageBitmap()
-            oldColorsAlpha.snapTo(1f)
-            shownDarkTheme = darkTheme
+    LaunchedEffect(look) {
+        if (look != shownLook) {
+            oldLook = screen.toImageBitmap()
+            oldLookAlpha.snapTo(1f)
+            shownLook = look
         }
-        oldColorsAlpha.animateTo(0f, tween(FADE_MILLIS))
-        oldColors = null
+        oldLookAlpha.animateTo(0f, tween(FADE_MILLIS))
+        oldLook = null
     }
-    MaterialTheme(colorScheme = if (shownDarkTheme) DarkColors else LightColors) {
-        Box(
-            Modifier.drawWithContent {
-                screen.record {
-                    this@drawWithContent.drawContent()
-                    oldColors?.let { drawImage(it, alpha = oldColorsAlpha.value) }
-                }
-                drawLayer(screen)
-            },
-        ) {
-            content()
+    MaterialTheme(colorScheme = shownLook.colorScheme(), typography = shownLook.typography()) {
+        CompositionLocalProvider(LocalLook provides shownLook) {
+            Box(
+                Modifier.drawWithContent {
+                    screen.record {
+                        this@drawWithContent.drawContent()
+                        oldLook?.let { drawImage(it, alpha = oldLookAlpha.value) }
+                    }
+                    drawLayer(screen)
+                },
+            ) {
+                content()
+            }
         }
     }
 }
+
+/** The theme's colors in the roles that Material components use. */
+private fun Look.colorScheme(): ColorScheme {
+    val c = colors
+    val scheme = if (dark) darkColorScheme() else lightColorScheme()
+    return scheme.copy(
+        primary = c.primary,
+        onPrimary = c.onPrimary,
+        primaryContainer = c.card,
+        onPrimaryContainer = c.cardText,
+        secondary = c.letters,
+        tertiary = c.flower,
+        secondaryContainer = c.selected,
+        onSecondaryContainer = c.selectedText,
+        background = c.background,
+        onBackground = c.text,
+        surface = c.surface,
+        onSurface = c.text,
+        onSurfaceVariant = c.muted,
+        surfaceContainerLow = c.surface,
+        surfaceContainer = c.surface,
+        surfaceContainerHigh = c.surface,
+        surfaceContainerHighest = c.divider,
+        outline = c.outline,
+        outlineVariant = c.divider,
+    )
+}
+
+/** Neon's titles glow like the tube around its card. */
+private fun Look.typography(): Typography {
+    val typography = Typography()
+    if (!glows) return typography
+    return typography.copy(titleLarge = typography.titleLarge.glowing(this))
+}
+
+fun TextStyle.glowing(look: Look): TextStyle =
+    if (look.glows) copy(shadow = Shadow(look.colors.primary.copy(alpha = 0.75f), blurRadius = 36f)) else this

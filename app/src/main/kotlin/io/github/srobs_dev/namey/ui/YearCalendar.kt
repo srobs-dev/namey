@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDayCalendar
+import io.github.srobs_dev.namey.ui.theme.LocalLook
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -82,6 +83,7 @@ fun MonthChips(months: List<YearMonth>, calendar: LazyListState, onSelect: (Int)
                 selected = index == shown,
                 onClick = { onSelect(index) },
                 label = { Text(month.atDay(1).localized("LLL")) },
+                shape = LocalLook.current.chipShape,
             )
         }
     }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#C26A00" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:bottom="5dp">
+        <shape>
+            <solid android:color="#F7931A" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:gravity="top|left" android:width="80dp" android:height="69dp" android:left="110dp" android:drawable="@drawable/wt_bitcoin_strip_deco_light" />
+</layer-list>

@@ -23,7 +23,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -54,8 +53,12 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.srobs_dev.namey.BuildConfig
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.AppIcon
 import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.Theme
+import io.github.srobs_dev.namey.ui.theme.LocalLook
+import io.github.srobs_dev.namey.ui.theme.ThemedDivider
 import io.github.srobs_dev.namey.reminder.DailyReminder
 import io.github.srobs_dev.namey.widget.NameDayWidget
 import java.time.LocalTime
@@ -67,8 +70,11 @@ private const val SOURCE_URL = "https://github.com/srobs-dev/namey"
 fun SettingsScreen(
     appearance: Appearance,
     onAppearanceChange: (Appearance) -> Unit,
+    theme: Theme,
+    onThemeChange: (Theme) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val look = LocalLook.current
     val context = LocalContext.current
     val settings = remember(context) { Settings(context) }
     var showTomorrow by remember { mutableStateOf(settings.showTomorrow) }
@@ -76,6 +82,11 @@ fun SettingsScreen(
 
     ScreenColumn(modifier) {
         ScreenTitle(stringResource(R.string.tab_settings))
+        Section(stringResource(R.string.settings_theme)) {
+            ThemePicker(theme, onThemeChange)
+            ThemedDivider(look)
+            AppIconRow()
+        }
         Section(stringResource(R.string.settings_appearance)) {
             Column(Modifier.selectableGroup()) {
                 Appearance.entries.forEach {
@@ -94,23 +105,23 @@ fun SettingsScreen(
                     NameDayWidget.refresh(context)
                 },
             )
-            HorizontalDivider()
+            ThemedDivider(look)
             ReminderRow(settings)
         }
         Section(stringResource(R.string.settings_about)) {
             InfoRow(stringResource(R.string.settings_calendar), stringResource(R.string.settings_calendar_value))
-            HorizontalDivider()
+            ThemedDivider(look)
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
-            HorizontalDivider()
+            ThemedDivider(look)
             InfoRow(stringResource(R.string.settings_license), "MIT")
-            HorizontalDivider()
+            ThemedDivider(look)
             InfoRow(
                 title = stringResource(R.string.settings_source),
                 value = "GitHub",
                 modifier = Modifier.clickable { context.openWebPage(SOURCE_URL) },
                 valueColor = MaterialTheme.colorScheme.primary,
             )
-            HorizontalDivider()
+            ThemedDivider(look)
             SupportRow(onClick = { showSupport = true })
         }
     }
@@ -158,7 +169,7 @@ private fun ReminderRow(settings: Settings) {
         },
     )
     if (reminder && allowed) {
-        HorizontalDivider()
+        ThemedDivider(LocalLook.current)
         InfoRow(
             title = stringResource(R.string.settings_reminder_time),
             value = time.localized(),
@@ -316,7 +327,11 @@ private fun SwitchRow(title: String, detail: String, checked: Boolean, onChange:
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = null)
+        if (LocalLook.current.theme == Theme.BLUE) {
+            Switch(checked = checked, onCheckedChange = null)
+        } else {
+            ThemedSwitch(checked)
+        }
     }
 }
 
@@ -372,5 +387,31 @@ private fun SupportRow(onClick: () -> Unit) {
         listOf(R.drawable.ic_lightning, R.drawable.ic_bitcoin).forEach {
             Icon(painterResource(it), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
+    }
+}
+
+@Composable
+private fun AppIconRow() {
+    val context = LocalContext.current
+    var icon by remember { mutableStateOf(AppIcon.current(context)) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    InfoRow(
+        title = stringResource(R.string.settings_icon),
+        value = stringResource(icon.label),
+        modifier = Modifier.clickable { choosing = true },
+        valueColor = MaterialTheme.colorScheme.primary,
+    )
+    if (choosing) {
+        AppIconDialog(
+            initial = icon,
+            onDismiss = { choosing = false },
+            onChoose = {
+                choosing = false
+                if (it != icon) {
+                    icon = it
+                    AppIcon.choose(context, it)
+                }
+            },
+        )
     }
 }

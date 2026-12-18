@@ -13,11 +13,13 @@ enum class WidgetLayout(
     val minHeight: Int,
     @param:LayoutRes val resource: Int,
     @param:LayoutRes val fixedResource: Int,
+    /** With glowing text, for the Neon theme. */
+    @param:LayoutRes val neonResource: Int,
 ) {
-    COMPACT(110, 40, R.layout.widget_small, R.layout.widget_small_fixed),
-    SQUARE(110, 80, R.layout.widget_square, R.layout.widget_square_fixed),
-    STRIP(250, 40, R.layout.widget_strip, R.layout.widget_strip_fixed),
-    MEDIUM(250, 110, R.layout.widget_medium, R.layout.widget_medium_fixed),
+    COMPACT(110, 40, R.layout.widget_small, R.layout.widget_small_fixed, R.layout.widget_small_neon),
+    SQUARE(110, 80, R.layout.widget_square, R.layout.widget_square_fixed, R.layout.widget_square_neon),
+    STRIP(250, 40, R.layout.widget_strip, R.layout.widget_strip_fixed, R.layout.widget_strip_neon),
+    MEDIUM(250, 110, R.layout.widget_medium, R.layout.widget_medium_fixed, R.layout.widget_medium_neon),
     ;
 
     companion object {

@@ -8,7 +8,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import io.github.srobs_dev.namey.MainActivity
+import io.github.srobs_dev.namey.NameyActivity
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
@@ -56,7 +56,7 @@ class DailyReminder : BroadcastReceiver() {
                 PendingIntent.getActivity(
                     context,
                     0,
-                    Intent(context, MainActivity::class.java),
+                    Intent(context, NameyActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE,
                 ),
             )

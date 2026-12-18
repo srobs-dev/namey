@@ -21,15 +21,78 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Namey">
         <activity
-            android:name=".MainActivity"
+            android:name=".NameyActivity"
             android:configChanges="uiMode"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
+        <!-- One entry per app icon; the app turns on the chosen one. The first keeps the name the app
+             had in 0.1.0, so the icon on the home screen stays after an update. -->
+        <activity-alias
+            android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".NameyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNeon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_neon"
+            android:targetActivity=".NameyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMountains"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_mountains"
+            android:targetActivity=".NameyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconForest"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_forest"
+            android:targetActivity=".NameyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPastel"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pastel"
+            android:targetActivity=".NameyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBitcoin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_bitcoin"
+            android:targetActivity=".NameyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <receiver
             android:name=".widget.NameDayWidget"

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs: the widgets in each theme. -->
+<resources>
+    <item name="wt_neon_compact" type="drawable">@drawable/wt_neon_compact_dark</item>
+    <item name="wt_neon_square" type="drawable">@drawable/wt_neon_square_dark</item>
+    <item name="wt_neon_medium" type="drawable">@drawable/wt_neon_medium_dark</item>
+    <item name="wt_neon_strip" type="drawable">@drawable/wt_neon_strip_dark</item>
+    <item name="wt_neon_date" type="drawable">@drawable/wt_neon_date_dark</item>
+    <color name="wt_neon_text">@color/wt_neon_text_dark</color>
+    <color name="wt_neon_muted">@color/wt_neon_muted_dark</color>
+    <color name="wt_neon_accent">@color/wt_neon_accent_dark</color>
+    <color name="wt_neon_divider">@color/wt_neon_divider_dark</color>
+    <color name="wt_neon_date_text">@color/wt_neon_date_text_dark</color>
+    <color name="wt_neon_strip_date">@color/wt_neon_strip_date_dark</color>
+    <color name="wt_neon_strip_text">@color/wt_neon_strip_text_dark</color>
+    <item name="wt_bitcoin_compact" type="drawable">@drawable/wt_bitcoin_compact_dark</item>
+    <item name="wt_bitcoin_square" type="drawable">@drawable/wt_bitcoin_square_dark</item>
+    <item name="wt_bitcoin_medium" type="drawable">@drawable/wt_bitcoin_medium_dark</item>
+    <item name="wt_bitcoin_strip" type="drawable">@drawable/wt_bitcoin_strip_dark</item>
+    <item name="wt_bitcoin_date" type="drawable">@drawable/wt_bitcoin_date_dark</item>
+    <color name="wt_bitcoin_text">@color/wt_bitcoin_text_dark</color>
+    <color name="wt_bitcoin_muted">@color/wt_bitcoin_muted_dark</color>
+    <color name="wt_bitcoin_accent">@color/wt_bitcoin_accent_dark</color>
+    <color name="wt_bitcoin_divider">@color/wt_bitcoin_divider_dark</color>
+    <color name="wt_bitcoin_date_text">@color/wt_bitcoin_date_text_dark</color>
+    <color name="wt_bitcoin_strip_date">@color/wt_bitcoin_strip_date_dark</color>
+    <color name="wt_bitcoin_strip_text">@color/wt_bitcoin_strip_text_dark</color>
+    <item name="wt_pastel_compact" type="drawable">@drawable/wt_pastel_compact_dark</item>
+    <item name="wt_pastel_square" type="drawable">@drawable/wt_pastel_square_dark</item>
+    <item name="wt_pastel_medium" type="drawable">@drawable/wt_pastel_medium_dark</item>
+    <item name="wt_pastel_strip" type="drawable">@drawable/wt_pastel_strip_dark</item>
+    <item name="wt_pastel_date" type="drawable">@drawable/wt_pastel_date_dark</item>
+    <color name="wt_pastel_text">@color/wt_pastel_text_dark</color>
+    <color name="wt_pastel_muted">@color/wt_pastel_muted_dark</color>
+    <color name="wt_pastel_accent">@color/wt_pastel_accent_dark</color>
+    <color name="wt_pastel_divider">@color/wt_pastel_divider_dark</color>
+    <color name="wt_pastel_date_text">@color/wt_pastel_date_text_dark</color>
+    <color name="wt_pastel_strip_date">@color/wt_pastel_strip_date_dark</color>
+    <color name="wt_pastel_strip_text">@color/wt_pastel_strip_text_dark</color>
+    <item name="wt_forest_compact" type="drawable">@drawable/wt_forest_compact_dark</item>
+    <item name="wt_forest_square" type="drawable">@drawable/wt_forest_square_dark</item>
+    <item name="wt_forest_medium" type="drawable">@drawable/wt_forest_medium_dark</item>
+    <item name="wt_forest_strip" type="drawable">@drawable/wt_forest_strip_dark</item>
+    <item name="wt_forest_date" type="drawable">@drawable/wt_forest_date_dark</item>
+    <color name="wt_forest_text">@color/wt_forest_text_dark</color>
+    <color name="wt_forest_muted">@color/wt_forest_muted_dark</color>
+    <color name="wt_forest_accent">@color/wt_forest_accent_dark</color>
+    <color name="wt_forest_divider">@color/wt_forest_divider_dark</color>
+    <color name="wt_forest_date_text">@color/wt_forest_date_text_dark</color>
+    <color name="wt_forest_strip_date">@color/wt_forest_strip_date_dark</color>
+    <color name="wt_forest_strip_text">@color/wt_forest_strip_text_dark</color>
+    <item name="wt_mountains_compact" type="drawable">@drawable/wt_mountains_compact_dark</item>
+    <item name="wt_mountains_square" type="drawable">@drawable/wt_mountains_square_dark</item>
+    <item name="wt_mountains_medium" type="drawable">@drawable/wt_mountains_medium_dark</item>
+    <item name="wt_mountains_strip" type="drawable">@drawable/wt_mountains_strip_dark</item>
+    <item name="wt_mountains_date" type="drawable">@drawable/wt_mountains_date_dark</item>
+    <color name="wt_mountains_text">@color/wt_mountains_text_dark</color>
+    <color name="wt_mountains_muted">@color/wt_mountains_muted_dark</color>
+    <color name="wt_mountains_accent">@color/wt_mountains_accent_dark</color>
+    <color name="wt_mountains_divider">@color/wt_mountains_divider_dark</color>
+    <color name="wt_mountains_date_text">@color/wt_mountains_date_text_dark</color>
+    <color name="wt_mountains_strip_date">@color/wt_mountains_strip_date_dark</color>
+    <color name="wt_mountains_strip_text">@color/wt_mountains_strip_text_dark</color>
+</resources>

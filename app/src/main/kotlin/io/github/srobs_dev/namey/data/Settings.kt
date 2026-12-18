@@ -6,6 +6,9 @@ import java.time.LocalTime
 
 enum class Appearance { SYSTEM, LIGHT, DARK }
 
+/** The look of the app and the widgets. Words and layout stay the same in each one. */
+enum class Theme { BLUE, NEON, BITCOIN, PASTEL, FOREST, MOUNTAINS }
+
 class Settings(context: Context) {
     private val preferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -15,6 +18,13 @@ class Settings(context: Context) {
             return Appearance.entries.find { it.name == name } ?: Appearance.SYSTEM
         }
         set(value) = preferences.edit { putString("appearance", value.name) }
+
+    var theme: Theme
+        get() {
+            val name = preferences.getString("theme", null)
+            return Theme.entries.find { it.name == name } ?: Theme.BLUE
+        }
+        set(value) = preferences.edit { putString("theme", value.name) }
 
     /** Whether the larger widget also shows tomorrow's names. */
     var showTomorrow: Boolean

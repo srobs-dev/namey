@@ -18,12 +18,13 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
 import androidx.annotation.RequiresApi
-import io.github.srobs_dev.namey.MainActivity
+import io.github.srobs_dev.namey.NameyActivity
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.localized
 import io.github.srobs_dev.namey.setAlarm
 import java.time.LocalDate
@@ -103,6 +104,8 @@ private class WidgetContent(private val context: Context) {
     private val locale = context.resources.configuration.locales[0]
     private val showTomorrow = Settings(context).showTomorrow
     private val appearance = Settings(context).appearance
+    private val theme = widgetTheme(Settings(context).theme)
+    private val neon = Settings(context).theme == Theme.NEON
     private val text = WidgetText(context)
     private val today: NameDay
     private val tomorrow: NameDay
@@ -149,9 +152,17 @@ private class WidgetContent(private val context: Context) {
         val h = text.dp(height.coerceAtLeast(layout.minHeight))
         return RemoteViews(
             context.packageName,
-            if (appearance == Appearance.SYSTEM) layout.resource else layout.fixedResource,
+            when {
+                neon -> layout.neonResource
+                appearance == Appearance.SYSTEM && theme == null -> layout.resource
+                else -> layout.fixedResource
+            },
         ).apply {
-            if (appearance != Appearance.SYSTEM) setColors(layout)
+            if (theme != null) {
+                setTheme(layout, theme)
+            } else if (appearance != Appearance.SYSTEM) {
+                setColors(layout)
+            }
             setOnClickPendingIntent(android.R.id.background, openApp())
             when (layout) {
                 WidgetLayout.COMPACT -> fillCompact(w - text.dp(32), h - text.dp(12))
@@ -264,9 +275,11 @@ private class WidgetContent(private val context: Context) {
     private fun RemoteViews.fillList(width: Float, size: Float) {
         val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1)
         names.forEachIndexed { index, name ->
-            val row = RemoteViews(context.packageName, R.layout.widget_list_name)
+            val row = RemoteViews(context.packageName, if (neon) R.layout.widget_list_name_neon else R.layout.widget_list_name)
             row.setText(R.id.widget_list_name, name, text.sizeFor(name, size, width))
-            if (appearance != Appearance.SYSTEM) {
+            if (theme != null) {
+                row.setThemedColor(R.id.widget_list_name, "setTextColor", theme.text)
+            } else if (appearance != Appearance.SYSTEM) {
                 row.setTextColor(R.id.widget_list_name, colors.getColor(R.color.widget_text))
             }
             row.setOnClickFillInIntent(R.id.widget_list_name, Intent())
@@ -337,6 +350,70 @@ private class WidgetContent(private val context: Context) {
         }
     }
 
+    /** The colors and backgrounds of a theme. Following the phone, Android picks light or dark itself. */
+    private fun RemoteViews.setTheme(layout: WidgetLayout, theme: WidgetTheme) {
+        fun text(@IdRes id: Int, color: ThemedResource) = setThemedColor(id, "setTextColor", color)
+        fun background(@IdRes id: Int, drawable: ThemedResource) =
+            setInt(
+                id,
+                "setBackgroundResource",
+                when (appearance) {
+                    Appearance.SYSTEM -> drawable.system
+                    Appearance.LIGHT -> drawable.light
+                    Appearance.DARK -> drawable.dark
+                },
+            )
+
+        text(R.id.widget_name, theme.text)
+        when (layout) {
+            WidgetLayout.COMPACT -> {
+                background(android.R.id.background, theme.compact)
+                text(R.id.widget_date, theme.accent)
+            }
+
+            WidgetLayout.SQUARE -> {
+                background(android.R.id.background, theme.square)
+                text(R.id.widget_date, theme.accent)
+                text(R.id.widget_more, theme.muted)
+            }
+
+            WidgetLayout.STRIP -> {
+                background(android.R.id.background, theme.strip)
+                text(R.id.widget_date, theme.stripDate)
+                text(R.id.widget_name, theme.stripText)
+            }
+
+            WidgetLayout.MEDIUM -> {
+                background(android.R.id.background, theme.medium)
+                background(R.id.widget_date_box, theme.date)
+                text(R.id.widget_weekday, theme.dateText)
+                text(R.id.widget_day, theme.dateText)
+                text(R.id.widget_month, theme.dateText)
+                text(R.id.widget_label, theme.muted)
+                text(R.id.widget_more, theme.muted)
+                setThemedColor(R.id.widget_divider, "setBackgroundColor", theme.divider)
+                text(R.id.widget_tomorrow_label, theme.muted)
+                text(R.id.widget_tomorrow, theme.text)
+            }
+        }
+    }
+
+    private fun RemoteViews.setThemedColor(@IdRes id: Int, method: String, color: ThemedResource) {
+        if (appearance == Appearance.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setColor(id, method, color.system)
+        } else {
+            val dark = when (appearance) {
+                // Older Android cannot switch by itself; the widget is redrawn when the app opens.
+                Appearance.SYSTEM ->
+                    context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                        Configuration.UI_MODE_NIGHT_YES
+                Appearance.LIGHT -> false
+                Appearance.DARK -> true
+            }
+            setInt(id, method, context.getColor(if (dark) color.dark else color.light))
+        }
+    }
+
     private fun NameDay.namesOrNobody(): List<String> =
         names.map { it.text }.ifEmpty { listOf(context.getString(R.string.nobody)) }
 
@@ -344,7 +421,7 @@ private class WidgetContent(private val context: Context) {
         PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java),
+            Intent(context, NameyActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

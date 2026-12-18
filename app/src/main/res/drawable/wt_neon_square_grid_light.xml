@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="520dp"
+    android:height="240dp"
+    android:viewportWidth="520"
+    android:viewportHeight="240"
+    tools:ignore="VectorRaster,VectorPath">
+    <path android:strokeColor="#12006B7A" android:strokeWidth="0.7" android:strokeLineJoin="round" android:pathData="M14,0V240M28,0V240M42,0V240M56,0V240M70,0V240M84,0V240M98,0V240M112,0V240M126,0V240M140,0V240M154,0V240M168,0V240M182,0V240M196,0V240M210,0V240M224,0V240M238,0V240M252,0V240M266,0V240M280,0V240M294,0V240M308,0V240M322,0V240M336,0V240M350,0V240M364,0V240M378,0V240M392,0V240M406,0V240M420,0V240M434,0V240M448,0V240M462,0V240M476,0V240M490,0V240M504,0V240M518,0V240M0,14H520M0,28H520M0,42H520M0,56H520M0,70H520M0,84H520M0,98H520M0,112H520M0,126H520M0,140H520M0,154H520M0,168H520M0,182H520M0,196H520M0,210H520M0,224H520M0,238H520" />
+</vector>

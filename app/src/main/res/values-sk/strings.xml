@@ -33,6 +33,16 @@
     <string name="settings_appearance_system">Podľa telefónu</string>
     <string name="settings_appearance_light">Svetlý</string>
     <string name="settings_appearance_dark">Tmavý</string>
+    <string name="settings_theme">Téma</string>
+    <string name="settings_icon">Ikona appky</string>
+    <string name="settings_icon_warning">Niektoré telefóny po zmene odstránia ikonu z plochy. Vtedy ju treba pridať znova.</string>
+    <string name="apply">Použiť</string>
+    <string name="theme_blue">Modrá</string>
+    <string name="theme_neon">Neon</string>
+    <string name="theme_bitcoin">Bitcoin</string>
+    <string name="theme_pastel">Pastel</string>
+    <string name="theme_forest">Les</string>
+    <string name="theme_mountains">Hory</string>
     <string name="settings_widget">Widget a upozornenia</string>
     <string name="settings_tomorrow">Ukázať aj zajtrajšie meno</string>
     <string name="settings_tomorrow_detail">Na väčšom widgete</string>

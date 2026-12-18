@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +26,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.srobs_dev.namey.localized
+import io.github.srobs_dev.namey.ui.theme.LocalLook
+import io.github.srobs_dev.namey.ui.theme.card
 import java.time.LocalDate
 
 /** The scrolling column that every screen is built from. */
@@ -68,9 +68,14 @@ fun SectionTitle(text: String) {
 fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(title)
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), content = content)
-        }
+        val look = LocalLook.current
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .card(look)
+                .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 4.dp + look.cardFrame.bottom),
+            content = content,
+        )
     }
 }
 

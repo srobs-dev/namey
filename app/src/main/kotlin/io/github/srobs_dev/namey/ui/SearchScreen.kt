@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDayCalendar
+import io.github.srobs_dev.namey.ui.theme.LocalLook
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -129,7 +129,7 @@ private fun NameField(query: String, onChange: (String) -> Unit, modifier: Modif
             autoCorrectEnabled = false,
             imeAction = ImeAction.Search,
         ),
-        shape = RoundedCornerShape(16.dp),
+        shape = LocalLook.current.fieldShape,
     )
 }
 

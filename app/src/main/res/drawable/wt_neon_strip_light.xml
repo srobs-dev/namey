@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the approved theme designs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp">
+        <shape>
+            <gradient android:type="linear" android:angle="45" android:startColor="#FF2FC0" android:centerColor="#12C6DE" android:centerX="0.45" android:centerY="0.45" android:endColor="#12C6DE" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <shape>
+            <gradient android:type="linear" android:angle="45" android:startColor="#D2C7F0" android:centerColor="#99EBF7" android:centerX="0.45" android:centerY="0.45" android:endColor="#99EBF7" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape>
+            <gradient android:type="linear" android:angle="45" android:startColor="#CAE3F9" android:centerColor="#B2F2FC" android:centerX="0.45" android:centerY="0.45" android:endColor="#B2F2FC" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:left="7dp" android:top="7dp" android:right="7dp" android:bottom="7dp">
+        <shape>
+            <gradient android:type="linear" android:angle="45" android:startColor="#C6EFFC" android:centerColor="#BDF5FE" android:centerX="0.45" android:centerY="0.45" android:endColor="#BDF5FE" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp">
+        <shape>
+            <solid android:color="#C4F7FF" />
+            <corners android:topLeftRadius="@dimen/widget_radius" android:topRightRadius="@dimen/widget_radius" android:bottomRightRadius="@dimen/widget_radius" android:bottomLeftRadius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:gravity="top|left" android:width="520dp" android:height="240dp" android:drawable="@drawable/wt_neon_strip_grid_light" />
+</layer-list>

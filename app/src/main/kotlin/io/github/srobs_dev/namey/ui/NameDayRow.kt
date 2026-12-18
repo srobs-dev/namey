@@ -1,6 +1,5 @@
 package io.github.srobs_dev.namey.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDay
-
-private val CORNER = 20.dp
+import io.github.srobs_dev.namey.ui.theme.LocalLook
+import io.github.srobs_dev.namey.ui.theme.ThemedDivider
+import io.github.srobs_dev.namey.ui.theme.card
 
 /** From this text size on, names need the whole width and the date moves above them. */
 private const val LARGE_FONT_SCALE = 1.6f
@@ -41,19 +39,15 @@ fun NameDayRow(
     isToday: Boolean = false,
     detail: String? = null,
 ) {
-    val top = if (isFirst) CORNER else 0.dp
-    val bottom = if (isLast) CORNER else 0.dp
     val colors = MaterialTheme.colorScheme
+    val look = LocalLook.current
     Box(
         Modifier
             .fillMaxWidth()
-            .background(
-                color = if (isToday) colors.secondaryContainer else colors.surface,
-                shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
-            )
-            .padding(horizontal = 20.dp),
+            .card(look, first = isFirst, last = isLast, color = if (isToday) colors.secondaryContainer else colors.surface)
+            .padding(start = 20.dp, end = 20.dp, bottom = if (isLast) look.cardFrame.bottom else 0.dp),
     ) {
-        if (!isFirst) HorizontalDivider()
+        if (!isFirst) ThemedDivider(look)
         val modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
