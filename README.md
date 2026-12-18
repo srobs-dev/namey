@@ -20,19 +20,19 @@ It works offline, with no ads, no tracking and no Google services.
 - Home-screen widget that changes at midnight and adapts to its size
 - Search with or without diacritics, and the whole year in one list
 - Optional daily reminder at a time you choose
-- Light and dark appearance
+- Six themes, each light and dark, and six app icons to choose from
 - English and Slovak
 
 For now, Namey has the Slovak name-day calendar. Calendars for other countries are planned.
 
 ## Install
 
-Nothing has been released yet. The first version will be available from:
+Get it from:
 
 - [GitHub Releases](https://github.com/srobs-dev/namey/releases)
 - [Obtainium](https://obtainium.imranr.dev/), by adding `https://github.com/srobs-dev/namey`
 - Zapstore
-- F-Droid
+- F-Droid, later
 
 Namey needs Android 8 or newer.
 

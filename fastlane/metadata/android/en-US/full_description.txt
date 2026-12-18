@@ -5,7 +5,7 @@ Namey shows whose name day it is today. It is small, works offline and has no ad
 - Search for a name, with or without diacritics
 - The whole year in one list
 - An optional daily reminder at a time you choose
-- Light and dark appearance
+- Six themes: Blue, Neon, Bitcoin, Pastel, Forest and Mountains, each light and dark, with a matching app icon
 - In English and Slovak
 
 For now, Namey has the official Slovak name-day calendar. More countries are planned.
