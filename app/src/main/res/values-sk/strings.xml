@@ -37,7 +37,7 @@
     <string name="settings_tomorrow">Ukázať aj zajtrajšie meno</string>
     <string name="settings_tomorrow_detail">Na väčšom widgete</string>
     <string name="settings_reminder">Denné upozornenie</string>
-    <string name="settings_reminder_detail">Každý deň okolo %1$s</string>
+    <string name="settings_reminder_detail">Každý deň o %1$s</string>
     <string name="settings_reminder_time">Čas</string>
     <string name="settings_reminder_hour">Hodina</string>
     <string name="settings_reminder_minute">Minúta</string>

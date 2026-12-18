@@ -59,8 +59,6 @@ import io.github.srobs_dev.namey.widget.NameDayWidget
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-// The reminder may come a few minutes late, so single minutes would promise too much.
-private const val MINUTE_STEP = 5
 private const val SOURCE_URL = "https://github.com/srobs-dev/namey"
 
 @Composable
@@ -206,12 +204,12 @@ private fun LocalTime.format(skeleton: String): String {
 @Composable
 private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onChoose: (LocalTime) -> Unit) {
     var hour by rememberSaveable { mutableIntStateOf(initial.hour) }
-    var step by rememberSaveable { mutableIntStateOf(initial.minute / MINUTE_STEP) }
+    var minute by rememberSaveable { mutableIntStateOf(initial.minute) }
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val hours = List(24) {
         if (is24Hour) "%02d".format(it) else LocalTime.of(it, 0).format("h")
     }
-    val minutes = List(60 / MINUTE_STEP) { "%02d".format(it * MINUTE_STEP) }
+    val minutes = List(60) { "%02d".format(it) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -232,15 +230,15 @@ private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onChoose: (Loc
                 Text(":", style = MaterialTheme.typography.headlineMedium)
                 Wheel(
                     values = minutes,
-                    initial = step,
+                    initial = minute,
                     description = stringResource(R.string.settings_reminder_minute),
                     width = 88.dp,
-                    onSelect = { step = it },
+                    onSelect = { minute = it },
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onChoose(LocalTime.of(hour, step * MINUTE_STEP)) }) {
+            TextButton(onClick = { onChoose(LocalTime.of(hour, minute)) }) {
                 Text(stringResource(R.string.ok))
             }
         },

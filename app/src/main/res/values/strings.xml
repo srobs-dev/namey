@@ -34,7 +34,7 @@
     <string name="settings_tomorrow">Also show tomorrow\u2019s name</string>
     <string name="settings_tomorrow_detail">On the larger widget</string>
     <string name="settings_reminder">Daily reminder</string>
-    <string name="settings_reminder_detail">Every day around %1$s</string>
+    <string name="settings_reminder_detail">Every day at %1$s</string>
     <string name="settings_reminder_time">Time</string>
     <string name="settings_reminder_hour">Hour</string>
     <string name="settings_reminder_minute">Minute</string>

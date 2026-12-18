@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,10 +20,15 @@ import androidx.compose.runtime.setValue
 import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.reminder.DailyReminder
 import io.github.srobs_dev.namey.ui.NameyApp
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
 import io.github.srobs_dev.namey.widget.NameDayWidget
+import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 class MainActivity : ComponentActivity() {
     private var today by mutableStateOf(LocalDate.now())
@@ -46,6 +52,12 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(bars, bars)
                 onDispose {}
             }
+            // The app may stay open past midnight.
+            LaunchedEffect(today) {
+                val tomorrow = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()
+                delay(Duration.between(Instant.now(), tomorrow).toMillis() + 1)
+                today = LocalDate.now()
+            }
             NameyTheme(darkTheme) {
                 NameyApp(
                     today = today,
@@ -67,6 +79,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // The app may have been left open since yesterday.
         today = LocalDate.now()
+        // Android drops the alarms when someone force-stops the app, so opening it sets them again.
+        NameDayWidget.refresh(this)
+        DailyReminder.schedule(this)
     }
 
     /** The launch screen is drawn by Android, which has to be told about the choice. */
