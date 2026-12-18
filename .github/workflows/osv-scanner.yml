@@ -1,0 +1,27 @@
+name: Vulnerabilities
+
+# Looks up every library in gradle/verification-metadata.xml in the OSV database (osv.dev).
+# Only the names and versions of the libraries are sent, and they are public in this repository anyway.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Every Monday morning, so that newly reported problems show up between releases too.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  # Shows what was found in the Security tab of the repository.
+  security-events: write
+
+jobs:
+  scan:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
