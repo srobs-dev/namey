@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -41,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +72,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val settings = remember(context) { Settings(context) }
     var showTomorrow by remember { mutableStateOf(settings.showTomorrow) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
 
     ScreenColumn(modifier) {
         ScreenTitle(stringResource(R.string.tab_settings))
@@ -107,8 +110,11 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { context.openWebPage(SOURCE_URL) },
                 valueColor = MaterialTheme.colorScheme.primary,
             )
+            HorizontalDivider()
+            SupportRow(onClick = { showSupport = true })
         }
     }
+    if (showSupport) SupportDialog(onDismiss = { showSupport = false })
 }
 
 @Composable
@@ -342,5 +348,29 @@ private fun InfoRow(
             style = MaterialTheme.typography.bodyMedium,
             color = valueColor,
         )
+    }
+}
+
+@Composable
+private fun SupportRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.support_title),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+        )
+        // The title says it all; the icons only show which ways there are.
+        listOf(R.drawable.ic_lightning, R.drawable.ic_bitcoin).forEach {
+            Icon(painterResource(it), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
     }
 }

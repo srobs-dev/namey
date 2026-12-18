@@ -48,6 +48,18 @@
     <string name="settings_version">Version</string>
     <string name="settings_license">License</string>
     <string name="settings_source">Source code</string>
+    <string name="support_title">Support Namey</string>
+    <string name="support_text">Namey is free, with no ads and no tracking. If you enjoy it, you can support its development.</string>
+    <string name="support_lightning" translatable="false">Lightning</string>
+    <string name="support_bitcoin" translatable="false">Bitcoin</string>
+    <string name="support_lightning_address">Lightning address</string>
+    <string name="support_bitcoin_address">Bitcoin address</string>
+    <string name="support_qr">QR code of the address</string>
+    <string name="support_copy">Copy address</string>
+    <string name="support_copied">Address copied</string>
+    <string name="support_open">Open in wallet</string>
+    <string name="support_no_wallet">No wallet on this phone can open it.</string>
+    <string name="close">Close</string>
 
     <plurals name="reminder_title">
         <item quantity="one">Name day today: %1$s</item>

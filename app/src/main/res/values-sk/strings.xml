@@ -51,6 +51,16 @@
     <string name="settings_version">Verzia</string>
     <string name="settings_license">Licencia</string>
     <string name="settings_source">Zdrojový kód</string>
+    <string name="support_title">Podporiť Namey</string>
+    <string name="support_text">Namey je zadarmo, bez reklám a bez sledovania. Ak vám robí radosť, môžete podporiť jej vývoj.</string>
+    <string name="support_lightning_address">Lightning adresa</string>
+    <string name="support_bitcoin_address">Bitcoin adresa</string>
+    <string name="support_qr">QR kód adresy</string>
+    <string name="support_copy">Kopírovať adresu</string>
+    <string name="support_copied">Adresa je skopírovaná</string>
+    <string name="support_open">Otvoriť v peňaženke</string>
+    <string name="support_no_wallet">V telefóne nie je peňaženka, ktorá by to vedela otvoriť.</string>
+    <string name="close">Zavrieť</string>
 
     <plurals name="reminder_title">
         <item quantity="one">Dnes má meniny %1$s</item>
