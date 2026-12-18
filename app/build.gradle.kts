@@ -20,6 +20,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // The same code has to give the same APK everywhere, so that F-Droid can confirm our signed one.
+            vcsInfo.include = false
         }
     }
 
@@ -36,6 +38,11 @@ android {
     androidResources {
         // Lets Android 13 and newer offer the app's languages in the phone's settings.
         generateLocaleConfig = true
+    }
+
+    packaging {
+        // Stripping depends on whether the NDK is installed, so the libraries stay as they come.
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 
     // F-Droid rejects the encrypted dependency block that AGP adds for Google Play.
