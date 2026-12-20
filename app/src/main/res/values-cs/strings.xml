@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="today_label">
+        <item quantity="one">Dnes má jmeniny</item>
+        <item quantity="few">Dnes mají jmeniny</item>
+        <item quantity="many">Dnes mají jmeniny</item>
+        <item quantity="other">Dnes mají jmeniny</item>
+    </plurals>
+    <string name="today_nobody">Dnes nikdo nemá jmeniny</string>
+    <string name="nobody">Bez oslavence</string>
+    <string name="congratulate">Popřát</string>
+    <string name="congratulation_text">Všechno nejlepší k svátku!</string>
+    <string name="upcoming">Nejbližší jmeniny</string>
+
+    <string name="tab_today">Dnes</string>
+    <string name="tab_search">Hledat</string>
+    <string name="tab_settings">Nastavení</string>
+
+    <string name="search_title">Kdy má jmeniny…</string>
+    <string name="search_label">Jméno</string>
+    <string name="search_clear">Vymazat</string>
+    <string name="search_results">Výsledky (%1$d)</string>
+    <string name="search_empty">Toto jméno %1$s není.</string>
+    <string name="when_tomorrow">zítra</string>
+    <plurals name="when_days">
+        <item quantity="one">za %1$d den</item>
+        <item quantity="few">za %1$d dny</item>
+        <item quantity="many">za %1$d dne</item>
+        <item quantity="other">za %1$d dní</item>
+    </plurals>
+
+    <string name="settings_appearance">Vzhled</string>
+    <string name="settings_appearance_system">Podle telefonu</string>
+    <string name="settings_appearance_light">Světlý</string>
+    <string name="settings_appearance_dark">Tmavý</string>
+    <string name="settings_theme">Motiv</string>
+    <string name="settings_icon">Ikona aplikace</string>
+    <string name="settings_icon_warning">Některé telefony po změně odstraní ikonu z plochy. Pak ji stačí přidat znovu.</string>
+    <string name="apply">Použít</string>
+    <string name="theme_blue">Modrý</string>
+    <string name="theme_neon">Neon</string>
+    <string name="theme_bitcoin">Bitcoin</string>
+    <string name="theme_pastel">Pastel</string>
+    <string name="theme_forest">Les</string>
+    <string name="theme_mountains">Hory</string>
+    <string name="settings_widget">Widget a upozornění</string>
+    <string name="settings_tomorrow">Ukázat i zítřejší jméno</string>
+    <string name="settings_tomorrow_detail">Na větším widgetu</string>
+    <string name="settings_reminder">Denní upozornění</string>
+    <string name="settings_reminder_detail">Každý den v %1$s</string>
+    <string name="settings_reminder_time">Čas</string>
+    <string name="settings_reminder_hour">Hodina</string>
+    <string name="settings_reminder_minute">Minuta</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Zrušit</string>
+    <string name="settings_reminder_blocked">Upozornění pro Namey jsou v telefonu vypnutá.</string>
+    <string name="settings_reminder_open">Otevřít nastavení telefonu</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_version">Verze</string>
+    <string name="settings_license">Licence</string>
+    <string name="settings_source">Zdrojový kód</string>
+    <string name="support_title">Podpořit Namey</string>
+    <string name="support_text">Namey je zdarma, bez reklam a bez sledování. Pokud vám dělá radost, můžete podpořit její vývoj.</string>
+    <string name="support_lightning_address">Lightning adresa</string>
+    <string name="support_bitcoin_address">Bitcoin adresa</string>
+    <string name="support_qr">QR kód adresy</string>
+    <string name="support_copy">Kopírovat adresu</string>
+    <string name="support_copied">Adresa je zkopírovaná</string>
+    <string name="support_open">Otevřít v peněžence</string>
+    <string name="support_no_wallet">V telefonu není peněženka, která by to uměla otevřít.</string>
+    <string name="close">Zavřít</string>
+
+    <plurals name="reminder_title">
+        <item quantity="one">Dnes má jmeniny %1$s</item>
+        <item quantity="few">Dnes mají jmeniny %1$s</item>
+        <item quantity="many">Dnes mají jmeniny %1$s</item>
+        <item quantity="other">Dnes mají jmeniny %1$s</item>
+    </plurals>
+    <string name="reminder_tomorrow">Zítra: %1$s</string>
+
+    <string name="widget_description">Kdo má jmeniny dnes a zítra</string>
+    <string name="widget_small_date">%1$s · jmeniny</string>
+    <plurals name="widget_more">
+        <item quantity="one">a ještě %1$d</item>
+        <item quantity="few">a další %1$d</item>
+        <item quantity="many">a dalších %1$d</item>
+        <item quantity="other">a dalších %1$d</item>
+    </plurals>
+    <string name="widget_tomorrow">Zítra</string>
+    <string name="widget_preview_label">Dnes má jmeniny</string>
+    <string name="widget_preview_weekday">út</string>
+    <string name="widget_preview_month">pro</string>
+
+    <string name="calendar_sk">Slovenský</string>
+    <string name="calendar_cz">Český</string>
+    <string name="calendar_sk_inside">ve slovenském kalendáři</string>
+    <string name="calendar_cz_inside">v českém kalendáři</string>
+    <string name="calendars_on_inside">v zapnutých kalendářích</string>
+    <string name="calendar_gone">Kalendář %1$s už není k dispozici. Vyberte si prosím znovu.</string>
+    <string name="choose_title">Vyberte kalendáře</string>
+    <string name="choose_text">Zaškrtněte, které kalendáře chcete používat. Pořadí změníte přetažením za úchyt. Později to změníte v Nastavení.</string>
+    <string name="choose_continue">Pokračovat</string>
+    <string name="choose_at_least_one">Zaškrtněte alespoň jeden kalendář.</string>
+    <string name="move_handle">Přesunout: %1$s</string>
+    <string name="move_up">Posunout výš</string>
+    <string name="move_down">Posunout níž</string>
+    <string name="settings_calendars">Kalendáře</string>
+    <string name="settings_calendars_note">Alespoň jeden kalendář musí zůstat zapnutý. Pořadí platí v Dnes, v Hledat i ve widgetu. Změníte ho přetažením za úchyt.</string>
+    <string name="settings_widget_hint">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Podržte ho na ploše a otevřete jeho nastavení.</string>
+    <string name="settings_widget_hint_old">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Vyberete to při přidání widgetu.</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_system">Podle telefonu</string>
+    <string name="search_elsewhere">Nalezeno %1$s: %2$s (%3$s). Zapnete ho v Nastavení.</string>
+    <string name="widget_choose">Vyberte kalendář</string>
+    <string name="widget_choose_tap">Klepněte sem</string>
+    <string name="widget_choose_long">Klepněte a vyberte, které kalendáře chcete používat</string>
+    <string name="widget_setup_title">Widget Namey</string>
+    <string name="widget_setup_text">Které kalendáře má widget ukazovat?</string>
+    <string name="widget_setup_app">Jako v aplikaci</string>
+    <string name="widget_setup_app_detail">Kalendáře zapnuté v Nastavení: %1$s</string>
+    <string name="widget_setup_app_none">Zatím nevybráno</string>
+    <string name="widget_setup_one">%1$s kalendář</string>
+    <string name="widget_setup_one_detail">Jen tento, i když ho v aplikaci vypnete</string>
+    <string name="done">Hotovo</string>
+</resources>

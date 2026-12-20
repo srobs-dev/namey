@@ -19,7 +19,7 @@
     <string name="search_label">Name</string>
     <string name="search_clear">Clear</string>
     <string name="search_results">Results (%1$d)</string>
-    <string name="search_empty">This name is not in the Slovak calendar.</string>
+    <string name="search_empty">This name is not %1$s.</string>
     <string name="when_tomorrow">tomorrow</string>
     <plurals name="when_days">
         <item quantity="one">in %1$d day</item>
@@ -53,8 +53,6 @@
     <string name="settings_reminder_blocked">Notifications are turned off for Namey on this phone.</string>
     <string name="settings_reminder_open">Open phone settings</string>
     <string name="settings_about">About</string>
-    <string name="settings_calendar">Calendar</string>
-    <string name="settings_calendar_value">Slovak, official 2025 edition</string>
     <string name="settings_version">Version</string>
     <string name="settings_license">License</string>
     <string name="settings_source">Source code</string>
@@ -90,4 +88,40 @@
     <string name="widget_preview_month">Dec</string>
     <string name="widget_preview_name" translatable="false">Ivica</string>
     <string name="widget_preview_tomorrow" translatable="false"><b>Albína</b></string>
+    <string name="calendar_sk">Slovak</string>
+    <string name="calendar_cz">Czech</string>
+    <string name="calendar_sk_inside">in the Slovak calendar</string>
+    <string name="calendar_cz_inside">in the Czech calendar</string>
+    <string name="calendars_on_inside">in the calendars that are on</string>
+    <string name="calendar_gone">The %1$s calendar is no longer available. Please choose again.</string>
+    <string name="choose_title">Choose calendars</string>
+    <string name="choose_text">Tick the calendars you want to use. Drag the handle to change the order. You can change this later in Settings.</string>
+    <string name="choose_continue">Continue</string>
+    <string name="choose_at_least_one">Tick at least one calendar.</string>
+    <string name="move_handle">Move %1$s</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="settings_calendars">Calendars</string>
+    <string name="settings_calendars_note">At least one calendar stays on. The order applies to Today, Search and the widget. Drag the handle to change it.</string>
+    <string name="settings_widget_hint">A widget can show the calendars chosen in the app, or one particular calendar. Touch and hold it on the home screen, then open its settings.</string>
+    <string name="settings_widget_hint_old">A widget can show the calendars chosen in the app, or one particular calendar. You choose this when you add the widget.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Same as the phone</string>
+    <string name="language_sk" translatable="false">Slovenčina</string>
+    <string name="language_cs" translatable="false">Čeština</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="search_elsewhere">Found %1$s: %2$s (%3$s). You can turn it on in Settings.</string>
+    <string name="name_with_codes" translatable="false">%1$s (%2$s)</string>
+    <string name="with_code" translatable="false">%1$s · %2$s</string>
+    <string name="widget_choose">Choose a calendar</string>
+    <string name="widget_choose_tap">Tap here</string>
+    <string name="widget_choose_long">Tap and choose the calendars you want to use</string>
+    <string name="widget_setup_title">Namey widget</string>
+    <string name="widget_setup_text">Which calendars should the widget show?</string>
+    <string name="widget_setup_app">As in the app</string>
+    <string name="widget_setup_app_detail">Calendars turned on in Settings: %1$s</string>
+    <string name="widget_setup_app_none">None chosen yet</string>
+    <string name="widget_setup_one">%1$s calendar</string>
+    <string name="widget_setup_one_detail">Only this one, even if you turn it off in the app</string>
+    <string name="done">Done</string>
 </resources>

@@ -8,10 +8,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.util.SizeF
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
@@ -21,6 +27,10 @@ import androidx.annotation.RequiresApi
 import io.github.srobs_dev.namey.NameyActivity
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarInfo
+import io.github.srobs_dev.namey.data.Calendars
+import io.github.srobs_dev.namey.data.Language
+import io.github.srobs_dev.namey.data.Name
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
@@ -56,8 +66,8 @@ class NameDayWidget : AppWidgetProvider() {
 
     /** Android also calls this after a restart and after an app update, so the alarm is always set. */
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        val content = WidgetContent(context)
-        ids.forEach { manager.updateAppWidget(it, content.viewsFor(manager.getAppWidgetOptions(it))) }
+        val source = WidgetSource(context)
+        ids.forEach { manager.updateAppWidget(it, WidgetContent(source, it).viewsFor(manager.getAppWidgetOptions(it))) }
         scheduleNextDay(context)
     }
 
@@ -67,7 +77,12 @@ class NameDayWidget : AppWidgetProvider() {
         id: Int,
         options: Bundle,
     ) {
-        manager.updateAppWidget(id, WidgetContent(context).viewsFor(options))
+        manager.updateAppWidget(id, WidgetContent(WidgetSource(context), id).viewsFor(options))
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        val calendars = Calendars(context)
+        ids.forEach(calendars::forgetWidget)
     }
 
     override fun onDisabled(context: Context) {
@@ -94,30 +109,67 @@ class NameDayWidget : AppWidgetProvider() {
         /** Redraws all placed widgets, for example after a setting changed. */
         fun refresh(context: Context) = context.sendBroadcast(refreshIntent(context))
 
+        /** Redraws one widget, after its calendar was chosen. */
+        fun update(context: Context, id: Int) {
+            val manager = AppWidgetManager.getInstance(context)
+            manager.updateAppWidget(id, WidgetContent(WidgetSource(context), id).viewsFor(manager.getAppWidgetOptions(id)))
+        }
+
         private fun refreshIntent(context: Context) =
             Intent(context, NameDayWidget::class.java).setAction(ACTION_REFRESH)
     }
 }
 
-/** Fills the widget layouts with the names for today and tomorrow. */
-private class WidgetContent(private val context: Context) {
+/** What all widgets share: the settings and the calendars, each read only once. */
+private class WidgetSource(context: Context) {
+    /** In the language chosen in the app. */
+    val context: Context = Language.apply(context)
+    val calendars = Calendars(context)
+    val enabled = calendars.enabled()
+    private val loaded = HashMap<List<CalendarInfo>, NameDayCalendar>()
+
+    fun calendar(infos: List<CalendarInfo>): NameDayCalendar =
+        loaded.getOrPut(infos) { NameDayCalendar.load(context, infos.map { it.id }) }
+}
+
+/**
+ * Fills the widget layouts with the names for today and tomorrow. A widget shows the calendars that
+ * are on in the app, each name with their codes, or only one calendar, with its code by the date.
+ */
+private class WidgetContent(source: WidgetSource, widgetId: Int) {
+    private val context = source.context
     private val locale = context.resources.configuration.locales[0]
     private val showTomorrow = Settings(context).showTomorrow
     private val appearance = Settings(context).appearance
     private val theme = widgetTheme(Settings(context).theme)
     private val neon = Settings(context).theme == Theme.NEON
     private val text = WidgetText(context)
+    private val chip = WidgetChip(context)
+
+    /** The one calendar of this widget, or null when it shows the ones that are on in the app. */
+    private val only = source.calendars.forWidget(widgetId)
+
+    /** Null before the user chose any calendar: the widget then asks for a choice. */
+    private val shown = only?.let(::listOf) ?: source.enabled
+
+    /** Names have the codes of their calendars, except on a widget with one calendar. */
+    private val codes = only == null
     private val today: NameDay
     private val tomorrow: NameDay
 
     init {
-        val calendar = NameDayCalendar.load(context)
         val date = LocalDate.now()
-        today = calendar.on(date)
-        tomorrow = calendar.on(date.plusDays(1))
+        val calendar = shown?.let(source::calendar)
+        // One name from each calendar in turn, so that the first ones show every calendar.
+        today = calendar?.inTurns(date) ?: NameDay(date, emptyList())
+        tomorrow = calendar?.inTurns(date.plusDays(1)) ?: NameDay(date.plusDays(1), emptyList())
     }
 
     private val names = today.namesOrNobody()
+    private val chips = codes && today.names.isNotEmpty()
+
+    /** [value] with the code of the widget's one calendar, if it has one. */
+    private fun tagged(value: String) = if (only != null) "$value · ${only.code}" else value
 
     fun viewsFor(options: Bundle): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -163,7 +215,13 @@ private class WidgetContent(private val context: Context) {
             } else if (appearance != Appearance.SYSTEM) {
                 setColors(layout)
             }
+            // Android applies these views to the widget as it is now, so every view starts again as in its layout.
+            reset(layout)
             setOnClickPendingIntent(android.R.id.background, openApp())
+            if (shown == null) {
+                fillChoice(layout)
+                return@apply
+            }
             when (layout) {
                 WidgetLayout.COMPACT -> fillCompact(w - text.dp(32), h - text.dp(12))
                 WidgetLayout.SQUARE -> fillSquare(w - text.dp(32), h - text.dp(24))
@@ -173,45 +231,85 @@ private class WidgetContent(private val context: Context) {
         }
     }
 
+    /**
+     * Puts every view that the fill functions change back as the layout has it. A launcher keeps the widget's
+     * views and only applies the changes, so without this a name list or a hidden date would stay after
+     * the widget switched to another calendar or size.
+     */
+    private fun RemoteViews.reset(layout: WidgetLayout) {
+        setViewVisibility(R.id.widget_name, View.VISIBLE)
+        setInt(R.id.widget_name, "setMaxLines", 1)
+        setViewPadding(R.id.widget_name, 0, 0, 0, 0)
+        setViewVisibility(R.id.widget_names, View.GONE)
+        removeAllViews(R.id.widget_names)
+        if (layout != WidgetLayout.MEDIUM) setViewVisibility(R.id.widget_date, View.VISIBLE)
+        if (layout == WidgetLayout.SQUARE || layout == WidgetLayout.MEDIUM) {
+            setViewVisibility(R.id.widget_more, View.GONE)
+            setInt(R.id.widget_more, "setMaxLines", 1)
+            setTextViewTextSize(R.id.widget_more, TypedValue.COMPLEX_UNIT_SP, 14f)
+        }
+        if (layout == WidgetLayout.MEDIUM) {
+            setViewVisibility(R.id.widget_label, View.VISIBLE)
+            setViewVisibility(R.id.widget_list, View.GONE)
+            setViewVisibility(R.id.widget_divider, View.VISIBLE)
+            setViewVisibility(R.id.widget_tomorrow_row, View.VISIBLE)
+            setViewVisibility(R.id.widget_tomorrow, View.VISIBLE)
+            setViewVisibility(R.id.widget_tomorrow_names, View.GONE)
+            removeAllViews(R.id.widget_tomorrow_names)
+        }
+    }
+
     private fun RemoteViews.fillCompact(width: Float, height: Float) {
         val day = today.date.localized("dM", locale)
         val nameSize = text.sp(26).coerceAtMost(height * 0.6f / text.lineHeight)
-        val isShort = names.size == 1 ||
-            text.sizeFor(names.joinToString(), nameSize, width) >= text.dp(14).coerceAtMost(nameSize)
-        setTextViewText(R.id.widget_name, if (isShort) names.joinToString() else names.first())
+        val isShort: Boolean
+        if (chips) {
+            isShort = names.size == 1
+            val first = today.names.first()
+            showRows(R.id.widget_name, R.id.widget_names, listOf(row(first, fit(first, nameSize, width), nameColor)))
+        } else {
+            isShort = names.size == 1 ||
+                text.sizeFor(names.joinToString(), nameSize, width) >= text.dp(14).coerceAtMost(nameSize)
+            setTextViewText(R.id.widget_name, if (isShort) names.joinToString() else names.first())
+        }
 
         val more = text.more(names.size - 1)
         val dateSize = text.sp(12).coerceAtMost(height * 0.4f / text.lineHeight)
         setTextViewText(
             R.id.widget_date,
             when {
-                isShort -> context.getString(R.string.widget_small_date, day)
-                text.sizeFor("$more · $day", dateSize, width) >= text.dp(10).coerceAtMost(dateSize) -> "$more · $day"
+                isShort -> tagged(context.getString(R.string.widget_small_date, day))
+                text.sizeFor(tagged("$more · $day"), dateSize, width) >= text.dp(10).coerceAtMost(dateSize) ->
+                    tagged("$more · $day")
                 else -> more
             },
         )
     }
 
     private fun RemoteViews.fillSquare(width: Float, height: Float) {
-        val date = context.getString(R.string.widget_small_date, today.date.localized("dM", locale))
+        val date = tagged(context.getString(R.string.widget_small_date, today.date.localized("dM", locale)))
         val dateSize = text.sizeFor(date, text.sp(12).coerceAtMost(height * 0.18f), width)
         setText(R.id.widget_date, date, dateSize)
-        fillRows(width, height - dateSize * text.lineHeight - text.dp(4))
+        fillRows(width, height - dateSize * text.lineHeight - text.dp(4), text.sp(26))
     }
 
     private fun RemoteViews.fillStrip(width: Float, height: Float) {
         setTextViewText(
             R.id.widget_date,
-            today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) },
+            tagged(today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) }),
         )
         val max = text.sp(24).coerceAtMost(height / text.lineHeight)
-        setTextViewText(R.id.widget_name, text.oneLine(names, max, text.dp(16), width))
+        if (chips) {
+            showRows(R.id.widget_name, R.id.widget_names, listOf(firstWithMore(today.names, max, width, stripColor, toEnd = true)))
+        } else {
+            setTextViewText(R.id.widget_name, text.oneLine(names, max, text.dp(16), width))
+        }
     }
 
     private fun RemoteViews.fillMedium(width: Float, height: Float) {
         setTextViewText(R.id.widget_weekday, today.date.localized("EEE", locale))
         setTextViewText(R.id.widget_day, today.date.dayOfMonth.toString())
-        setTextViewText(R.id.widget_month, today.date.localized("LLL", locale))
+        setTextViewText(R.id.widget_month, tagged(today.date.localized("LLL", locale)))
 
         val labelSize = text.sp(13).coerceAtMost(height * 0.14f)
         val tomorrowSize = text.sp(14).coerceAtMost(height * 0.14f)
@@ -230,7 +328,7 @@ private class WidgetContent(private val context: Context) {
             // Half of the third name shows that the list goes on.
             fillList(width, text.sp(20).coerceAtMost(namesHeight / 2.5f / text.lineHeight))
         } else {
-            fillRows(width, namesHeight)
+            fillRows(width, namesHeight, text.sp(32))
         }
 
         val label = if (today.names.isEmpty()) {
@@ -247,12 +345,24 @@ private class WidgetContent(private val context: Context) {
         val tomorrowLabel = context.getString(R.string.widget_tomorrow)
         setText(R.id.widget_tomorrow_label, tomorrowLabel, tomorrowSize)
         val tomorrowWidth = width - text.width(tomorrowLabel, tomorrowSize) - text.dp(8)
-        val line = text.oneLine(tomorrow.namesOrNobody(), tomorrowSize, tomorrowSize * 0.85f, tomorrowWidth)
-        setText(R.id.widget_tomorrow, line, text.sizeFor(line.toString(), tomorrowSize, tomorrowWidth))
+        if (codes && tomorrow.names.isNotEmpty()) {
+            showRows(
+                R.id.widget_tomorrow,
+                R.id.widget_tomorrow_names,
+                listOf(firstWithMore(tomorrow.names, tomorrowSize, tomorrowWidth, nameColor, toEnd = true)),
+            )
+        } else {
+            val line = text.oneLine(tomorrow.namesOrNobody(), tomorrowSize, tomorrowSize * 0.85f, tomorrowWidth)
+            setText(R.id.widget_tomorrow, line, text.sizeFor(line.toString(), tomorrowSize, tomorrowWidth))
+        }
     }
 
-    /** A name per row. What does not fit is counted in the last one. */
-    private fun RemoteViews.fillRows(width: Float, height: Float) {
+    /** A name per row, at most [max] high. What does not fit is counted in the last one. */
+    private fun RemoteViews.fillRows(width: Float, height: Float, max: Float) {
+        if (chips) {
+            fillRowsWithCodes(width, height, max)
+            return
+        }
         val shown = names.take(namesInRows(names.size, (height / minRowHeight).toInt()))
         setViewVisibility(R.id.widget_name, View.VISIBLE)
         setTextViewText(R.id.widget_name, shown.joinToString("\n"))
@@ -271,9 +381,38 @@ private class WidgetContent(private val context: Context) {
         }
     }
 
+    /** As [fillRows], with the codes of the calendars by each name. */
+    private fun RemoteViews.fillRowsWithCodes(width: Float, height: Float, max: Float) {
+        val all = today.names
+        val count = namesInRows(all.size, (height / minRowHeight).toInt())
+        val hidden = all.size - count
+        val moreSize = text.sp(14).coerceAtMost(height / (count + 1) / text.lineHeight)
+        val rowsHeight = height - if (hidden > 0) moreSize * text.lineHeight else 0f
+        // Several names get no larger than they would without the codes.
+        val most = (if (all.size > 1) text.sp(24) else max).coerceAtMost(rowsHeight / count / text.lineHeight)
+        val shownNames = all.take(count)
+        val size = shownNames.minOf { fit(it, most, width) }
+        showRows(R.id.widget_name, R.id.widget_names, shownNames.map { row(it, size, nameColor) })
+        setViewVisibility(R.id.widget_more, if (hidden > 0) View.VISIBLE else View.GONE)
+        if (hidden > 0) {
+            val more = text.more(hidden)
+            setText(R.id.widget_more, more, text.sizeFor(more, moreSize, width))
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.S)
     private fun RemoteViews.fillList(width: Float, size: Float) {
         val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1)
+        if (chips) {
+            today.names.forEachIndexed { index, name ->
+                val row = row(name, fit(name, size, width), nameColor)
+                row.setOnClickFillInIntent(R.id.widget_row, Intent())
+                items.addItem(index.toLong(), row)
+            }
+            setRemoteAdapter(R.id.widget_list, items.build())
+            setPendingIntentTemplate(R.id.widget_list, openApp())
+            return
+        }
         names.forEachIndexed { index, name ->
             val row = RemoteViews(context.packageName, if (neon) R.layout.widget_list_name_neon else R.layout.widget_list_name)
             row.setText(R.id.widget_list_name, name, text.sizeFor(name, size, width))
@@ -289,6 +428,113 @@ private class WidgetContent(private val context: Context) {
         // Rows do not pass taps on to the widget behind them.
         setPendingIntentTemplate(R.id.widget_list, openApp())
     }
+
+    /** The widget before the first choice of calendars: a tap opens the app, which asks for one. */
+    private fun RemoteViews.fillChoice(layout: WidgetLayout) {
+        val choose = context.getString(R.string.widget_choose)
+        when (layout) {
+            WidgetLayout.COMPACT -> {
+                setTextViewText(R.id.widget_name, choose)
+                setViewVisibility(R.id.widget_date, View.GONE)
+            }
+
+            WidgetLayout.SQUARE -> {
+                setViewVisibility(R.id.widget_date, View.GONE)
+                setTextViewText(R.id.widget_name, choose)
+                setInt(R.id.widget_name, "setMaxLines", 2)
+                setViewVisibility(R.id.widget_more, View.VISIBLE)
+                setTextViewText(R.id.widget_more, context.getString(R.string.widget_choose_tap))
+            }
+
+            WidgetLayout.STRIP -> {
+                setTextViewText(
+                    R.id.widget_date,
+                    today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) },
+                )
+                val line = SpannableStringBuilder(choose)
+                line.setSpan(StyleSpan(Typeface.BOLD), 0, line.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                line.append("\n" + context.getString(R.string.widget_choose_tap), RelativeSizeSpan(0.7f), 0)
+                setTextViewText(R.id.widget_name, line)
+                setInt(R.id.widget_name, "setMaxLines", 2)
+            }
+
+            WidgetLayout.MEDIUM -> {
+                setTextViewText(R.id.widget_weekday, today.date.localized("EEE", locale))
+                setTextViewText(R.id.widget_day, today.date.dayOfMonth.toString())
+                setTextViewText(R.id.widget_month, today.date.localized("LLL", locale))
+                setViewVisibility(R.id.widget_label, View.GONE)
+                setTextViewText(R.id.widget_name, choose)
+                setViewVisibility(R.id.widget_more, View.VISIBLE)
+                setTextViewText(R.id.widget_more, context.getString(R.string.widget_choose_long))
+                setInt(R.id.widget_more, "setMaxLines", 3)
+                setViewVisibility(R.id.widget_divider, View.GONE)
+                setViewVisibility(R.id.widget_tomorrow_row, View.GONE)
+            }
+        }
+    }
+
+    /** The color of names, and of the codes beside them. */
+    private val nameColor = theme?.text
+    private val stripColor = theme?.stripText
+
+    /** The largest size up to [max] at which [name] and its codes fit into [width]. */
+    private fun fit(name: Name, max: Float, width: Float): Float {
+        val codes = name.codes()
+        val first = text.sizeFor(name.text, max, width - chip.width(codes, max))
+        return text.sizeFor(name.text, max, width - chip.width(codes, first))
+    }
+
+    /** The first of [names] with its codes, and how many more there are, on one line. */
+    private fun firstWithMore(
+        names: List<Name>,
+        max: Float,
+        width: Float,
+        color: ThemedResource?,
+        toEnd: Boolean,
+    ): RemoteViews {
+        val first = names.first()
+        val more = if (names.size > 1) text.more(names.size - 1) else null
+        val moreWidth = more?.let { text.width(it, max * MORE) + text.dp(6) } ?: 0f
+        val size = fit(first, max, width - moreWidth)
+        return row(first, size, color, more?.let { it to size * MORE }).apply {
+            if (toEnd) setInt(R.id.widget_row, "setGravity", Gravity.END or Gravity.CENTER_VERTICAL)
+        }
+    }
+
+    /** A name of [size] pixels with its codes, and perhaps a count of more names in a smaller size. */
+    private fun row(name: Name, size: Float, color: ThemedResource?, more: Pair<String, Float>? = null): RemoteViews =
+        RemoteViews(context.packageName, if (neon) R.layout.widget_name_row_neon else R.layout.widget_name_row).apply {
+            setText(R.id.widget_row_name, name.text, size)
+            val codes = name.codes()
+            setImageViewBitmap(R.id.widget_row_chip, chip.bitmap(codes, size))
+            setContentDescription(R.id.widget_row_chip, codes)
+            colorize(R.id.widget_row_name, "setTextColor", color)
+            colorize(R.id.widget_row_chip, "setColorFilter", color)
+            if (more != null) {
+                setViewVisibility(R.id.widget_row_more, View.VISIBLE)
+                setText(R.id.widget_row_more, more.first, more.second)
+                colorize(R.id.widget_row_more, "setTextColor", color)
+            }
+        }
+
+    /** Shows [rows] in the [box] instead of the text view [single]. */
+    private fun RemoteViews.showRows(@IdRes single: Int, @IdRes box: Int, rows: List<RemoteViews>) {
+        setViewVisibility(single, View.GONE)
+        setViewVisibility(box, View.VISIBLE)
+        removeAllViews(box)
+        rows.forEach { addView(box, it) }
+    }
+
+    /** Gives a part of a row the color of the theme, or of the chosen appearance. */
+    private fun RemoteViews.colorize(@IdRes id: Int, method: String, color: ThemedResource?) {
+        when {
+            color != null -> setThemedColor(id, method, color)
+            // The layouts follow the phone by themselves.
+            appearance != Appearance.SYSTEM -> setInt(id, method, colors.getColor(R.color.widget_text))
+        }
+    }
+
+    private fun Name.codes() = countries.joinToString(" · ")
 
     private fun RemoteViews.setText(@IdRes id: Int, value: CharSequence, size: Float) {
         setTextViewText(id, value)
@@ -428,5 +674,8 @@ private class WidgetContent(private val context: Context) {
     private companion object {
         /** Android allows no more sizes for one widget. */
         const val MAX_SIZES = 16
+
+        /** How large "and 2 more" is beside a name. */
+        const val MORE = 0.8f
     }
 }

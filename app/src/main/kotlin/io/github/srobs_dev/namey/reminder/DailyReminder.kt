@@ -10,6 +10,9 @@ import android.content.Context
 import android.content.Intent
 import io.github.srobs_dev.namey.NameyActivity
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.Calendars
+import io.github.srobs_dev.namey.data.Language
+import io.github.srobs_dev.namey.data.Name
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.setAlarm
@@ -30,25 +33,29 @@ class DailyReminder : BroadcastReceiver() {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
 
-        val calendar = NameDayCalendar.load(context)
-        val today = calendar.on(LocalDate.now()).names.map { it.text }
-        val tomorrow = calendar.on(LocalDate.now().plusDays(1)).names.map { it.text }
+        val enabled = Calendars(context).enabled() ?: return
+        val calendar = NameDayCalendar.load(context, enabled.map { it.id })
+        val localized = Language.apply(context)
+        val more = { count: Int -> localized.resources.getQuantityString(R.plurals.widget_more, count, count) }
+        val today = calendar.inTurns(LocalDate.now()).names
+        val tomorrow = calendar.inTurns(LocalDate.now().plusDays(1)).names
         if (today.isEmpty()) return
+        val codes = enabled.size > 1
 
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL,
-                context.getString(R.string.settings_reminder),
+                localized.getString(R.string.settings_reminder),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
-                context.resources.getQuantityString(
+                localized.resources.getQuantityString(
                     R.plurals.reminder_title,
                     today.size,
-                    today.joinToString(),
+                    namesText(today, codes, more),
                 ),
             )
             .setAutoCancel(true)
@@ -62,7 +69,7 @@ class DailyReminder : BroadcastReceiver() {
             )
         if (tomorrow.isNotEmpty()) {
             notification.setContentText(
-                context.getString(R.string.reminder_tomorrow, tomorrow.joinToString()),
+                localized.getString(R.string.reminder_tomorrow, namesText(tomorrow, codes, more)),
             )
         }
         manager.notify(NOTIFICATION_ID, notification.build())
@@ -87,6 +94,20 @@ class DailyReminder : BroadcastReceiver() {
             } else {
                 context.getSystemService(AlarmManager::class.java).cancel(operation)
             }
+        }
+
+        /** How many names a reminder shows when two or more calendars are on. */
+        private const val MAX_NAMES = 3
+
+        /**
+         * "Peter, Pavol" with one calendar, as before there were more. With two or more, each name has
+         * its calendars in brackets and at most three names come, then "and 2 more":
+         * "Adam (SK, CZ), Šárka (CZ)".
+         */
+        fun namesText(names: List<Name>, codes: Boolean, more: (Int) -> String): String {
+            if (!codes) return names.joinToString { it.text }
+            val shown = names.take(MAX_NAMES).joinToString { "${it.text} (${it.countries.joinToString()})" }
+            return if (names.size > MAX_NAMES) "$shown ${more(names.size - MAX_NAMES)}" else shown
         }
 
         fun nextReminder(now: ZonedDateTime, time: LocalTime): ZonedDateTime {

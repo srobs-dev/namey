@@ -1,6 +1,7 @@
 package io.github.srobs_dev.namey
 
 import android.app.UiModeManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
@@ -10,6 +11,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,10 +21,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarChoice
+import io.github.srobs_dev.namey.data.Calendars
+import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.reminder.DailyReminder
+import io.github.srobs_dev.namey.ui.ChooseCalendarsScreen
 import io.github.srobs_dev.namey.ui.NameyApp
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
 import io.github.srobs_dev.namey.widget.NameDayWidget
@@ -35,10 +44,14 @@ class NameyActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val calendar = NameDayCalendar.load(this)
         val settings = Settings(this)
+        val calendars = Calendars(this)
         setContent {
             var appearance by remember { mutableStateOf(settings.appearance) }
+            var choices by remember { mutableStateOf(calendars.choices()) }
+            val gone = remember { calendars.gone() }
+            val enabled = choices?.filter { it.on }?.map { it.calendar }
+            val calendar = remember(enabled) { enabled?.let { list -> NameDayCalendar.load(this, list.map { it.id }) } }
             var theme by remember { mutableStateOf(settings.theme) }
             val darkTheme = when (appearance) {
                 Appearance.SYSTEM -> isSystemInDarkTheme()
@@ -59,10 +72,26 @@ class NameyActivity : ComponentActivity() {
                 delay(Duration.between(Instant.now(), tomorrow).toMillis() + 1)
                 today = LocalDate.now()
             }
+            val chooseCalendars: (List<CalendarChoice>) -> Unit = {
+                choices = it
+                calendars.save(it)
+                NameDayWidget.refresh(this)
+            }
             NameyTheme(theme, darkTheme) {
+                if (calendar == null || enabled == null) {
+                    Scaffold { padding ->
+                        ChooseCalendarsScreen(
+                            gone = gone,
+                            onDone = chooseCalendars,
+                            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                        )
+                    }
+                    return@NameyTheme
+                }
                 NameyApp(
                     today = today,
                     calendar = calendar,
+                    enabled = enabled,
                     onCongratulate = ::shareCongratulation,
                     appearance = appearance,
                     onAppearanceChange = {
@@ -77,9 +106,24 @@ class NameyActivity : ComponentActivity() {
                         settings.theme = it
                         NameDayWidget.refresh(this)
                     },
+                    calendars = choices.orEmpty(),
+                    onCalendarsChange = chooseCalendars,
+                    language = Language.current(this),
+                    onLanguageChange = {
+                        Language.choose(this, it)
+                        // Android 13 and newer restart the screen by themselves.
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                            NameDayWidget.refresh(this)
+                            recreate()
+                        }
+                    },
                 )
             }
         }
+    }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Language.apply(base))
     }
 
     override fun onResume() {

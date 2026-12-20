@@ -27,6 +27,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarChoice
+import io.github.srobs_dev.namey.data.CalendarInfo
+import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.ui.theme.LocalLook
@@ -62,11 +66,16 @@ private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val i
 fun NameyApp(
     today: LocalDate,
     calendar: NameDayCalendar,
+    enabled: List<CalendarInfo>,
     onCongratulate: () -> Unit,
     appearance: Appearance,
     onAppearanceChange: (Appearance) -> Unit,
     theme: Theme,
     onThemeChange: (Theme) -> Unit,
+    calendars: List<CalendarChoice>,
+    onCalendarsChange: (List<CalendarChoice>) -> Unit,
+    language: Language,
+    onLanguageChange: (Language) -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     // Keeps the typed name and the scroll position while another tab is open.
@@ -97,10 +106,16 @@ fun NameyApp(
             .consumeWindowInsets(innerPadding)
             .imePadding()
         tabStates.SaveableStateProvider(tab) {
-            when (tab) {
-                Tab.TODAY -> TodayScreen(today, calendar, onCongratulate, modifier)
-                Tab.SEARCH -> SearchScreen(today, calendar, modifier)
-                Tab.SETTINGS -> SettingsScreen(appearance, onAppearanceChange, theme, onThemeChange, modifier)
+            // The codes of the calendars show only when there is more than one.
+            CompositionLocalProvider(LocalShowCodes provides (enabled.size > 1)) {
+                when (tab) {
+                    Tab.TODAY -> TodayScreen(today, calendar, onCongratulate, modifier)
+                    Tab.SEARCH -> SearchScreen(today, calendar, enabled, modifier)
+                    Tab.SETTINGS -> SettingsScreen(
+                        appearance, onAppearanceChange, theme, onThemeChange,
+                        calendars, onCalendarsChange, language, onLanguageChange, modifier,
+                    )
+                }
             }
         }
     }

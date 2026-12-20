@@ -86,7 +86,7 @@ private fun Names(nameDay: NameDay, modifier: Modifier = Modifier) {
             SingleLineText(stringResource(R.string.nobody), style.copy(color = colors.onSurfaceVariant))
         }
         nameDay.names.forEach {
-            SingleLineText(it.text, style.copy(color = colors.onSurface, fontWeight = FontWeight.Medium))
+            NameText(it, style.copy(color = colors.onSurface, fontWeight = FontWeight.Medium))
         }
     }
 }

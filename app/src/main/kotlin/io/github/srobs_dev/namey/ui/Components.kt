@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
@@ -81,12 +82,13 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
 
 /** Shrinks the text when it is too wide, so that a word never breaks in the middle. */
 @Composable
-fun SingleLineText(text: String, style: TextStyle) {
+fun SingleLineText(text: String, style: TextStyle, onTextLayout: (TextLayoutResult) -> Unit = {}) {
     Text(
         text = text,
         style = style,
         maxLines = 1,
         autoSize = ShrinkToFit(style.fontSize),
+        onTextLayout = onTextLayout,
     )
 }
 

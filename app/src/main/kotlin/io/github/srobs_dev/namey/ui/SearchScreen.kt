@@ -1,6 +1,8 @@
 package io.github.srobs_dev.namey.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
+import io.github.srobs_dev.namey.data.CalendarInfo
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.ui.theme.LocalLook
 import kotlinx.coroutines.launch
@@ -36,9 +40,28 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-fun SearchScreen(today: LocalDate, calendar: NameDayCalendar, modifier: Modifier = Modifier) {
+fun SearchScreen(
+    today: LocalDate,
+    calendar: NameDayCalendar,
+    enabled: List<CalendarInfo>,
+    modifier: Modifier = Modifier,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(query, today, calendar) { calendar.search(query, today) }
+    val context = LocalContext.current
+    // The calendars that are off, read only when a name is not found in the others.
+    val others = remember(enabled) {
+        lazy { CalendarInfo.entries.filter { it !in enabled }.map { it to NameDayCalendar.load(context, it.id) } }
+    }
+    val elsewhere = remember(query, today, others) {
+        if (query.isBlank() || matches.isNotEmpty()) {
+            null
+        } else {
+            others.value.firstNotNullOfOrNull { (info, other) ->
+                other.search(query, today).firstOrNull()?.let { Triple(info, it.names.first().text, it.date) }
+            }
+        }
+    }
     val months = remember(today) { monthsFrom(today) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -73,7 +96,17 @@ fun SearchScreen(today: LocalDate, calendar: NameDayCalendar, modifier: Modifier
                 query.isBlank() -> yearCalendar(months, today, calendar)
 
                 matches.isEmpty() -> item(key = "empty") {
-                    Box(Modifier.padding(top = 16.dp)) { Hint(stringResource(R.string.search_empty)) }
+                    val where = stringResource(enabled.singleOrNull()?.inside ?: R.string.calendars_on_inside)
+                    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Hint(stringResource(R.string.search_empty, where))
+                        elsewhere?.let { (info, name, date) ->
+                            Text(
+                                text = stringResource(R.string.search_elsewhere, stringResource(info.inside), name, date.localized("dM")),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
 
                 else -> {

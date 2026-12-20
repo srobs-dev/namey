@@ -39,6 +39,16 @@
         android:textColor="@color/widget_text"
         android:textStyle="bold" />
 
+    <LinearLayout
+        android:id="@+id/widget_names"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/widget_more"
         android:layout_width="match_parent"

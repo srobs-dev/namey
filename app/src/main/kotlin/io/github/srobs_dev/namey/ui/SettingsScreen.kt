@@ -55,6 +55,8 @@ import io.github.srobs_dev.namey.BuildConfig
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.AppIcon
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarChoice
+import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.ui.theme.LocalLook
@@ -72,6 +74,10 @@ fun SettingsScreen(
     onAppearanceChange: (Appearance) -> Unit,
     theme: Theme,
     onThemeChange: (Theme) -> Unit,
+    calendars: List<CalendarChoice>,
+    onCalendarsChange: (List<CalendarChoice>) -> Unit,
+    language: Language,
+    onLanguageChange: (Language) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val look = LocalLook.current
@@ -82,6 +88,38 @@ fun SettingsScreen(
 
     ScreenColumn(modifier) {
         ScreenTitle(stringResource(R.string.tab_settings))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Section(stringResource(R.string.settings_calendars)) {
+                CalendarList(calendars, switches = true, onChange = onCalendarsChange)
+            }
+            CalendarNote(stringResource(R.string.settings_calendars_note), Modifier.padding(horizontal = 4.dp))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Section(stringResource(R.string.settings_widget)) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_tomorrow),
+                    detail = stringResource(R.string.settings_tomorrow_detail),
+                    checked = showTomorrow,
+                    onChange = {
+                        showTomorrow = it
+                        settings.showTomorrow = it
+                        NameDayWidget.refresh(context)
+                    },
+                )
+                ThemedDivider(look)
+                ReminderRow(settings)
+            }
+            CalendarNote(
+                stringResource(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        R.string.settings_widget_hint
+                    } else {
+                        R.string.settings_widget_hint_old
+                    },
+                ),
+                Modifier.padding(horizontal = 4.dp),
+            )
+        }
         Section(stringResource(R.string.settings_theme)) {
             ThemePicker(theme, onThemeChange)
             ThemedDivider(look)
@@ -94,23 +132,14 @@ fun SettingsScreen(
                 }
             }
         }
-        Section(stringResource(R.string.settings_widget)) {
-            SwitchRow(
-                title = stringResource(R.string.settings_tomorrow),
-                detail = stringResource(R.string.settings_tomorrow_detail),
-                checked = showTomorrow,
-                onChange = {
-                    showTomorrow = it
-                    settings.showTomorrow = it
-                    NameDayWidget.refresh(context)
-                },
-            )
-            ThemedDivider(look)
-            ReminderRow(settings)
+        Section(stringResource(R.string.settings_language)) {
+            Column(Modifier.selectableGroup()) {
+                Language.entries.forEach {
+                    RadioRow(stringResource(it.title), selected = it == language, onSelect = { onLanguageChange(it) })
+                }
+            }
         }
         Section(stringResource(R.string.settings_about)) {
-            InfoRow(stringResource(R.string.settings_calendar), stringResource(R.string.settings_calendar_value))
-            ThemedDivider(look)
             InfoRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
             ThemedDivider(look)
             InfoRow(stringResource(R.string.settings_license), "MIT")
@@ -266,6 +295,21 @@ private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onChoose: (Loc
 }
 @Composable
 private fun AppearanceRow(appearance: Appearance, selected: Boolean, onSelect: () -> Unit) {
+    RadioRow(
+        text = stringResource(
+            when (appearance) {
+                Appearance.SYSTEM -> R.string.settings_appearance_system
+                Appearance.LIGHT -> R.string.settings_appearance_light
+                Appearance.DARK -> R.string.settings_appearance_dark
+            },
+        ),
+        selected = selected,
+        onSelect = onSelect,
+    )
+}
+
+@Composable
+fun RadioRow(text: String, selected: Boolean, onSelect: () -> Unit, detail: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -276,17 +320,20 @@ private fun AppearanceRow(appearance: Appearance, selected: Boolean, onSelect: (
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(
-            text = stringResource(
-                when (appearance) {
-                    Appearance.SYSTEM -> R.string.settings_appearance_system
-                    Appearance.LIGHT -> R.string.settings_appearance_light
-                    Appearance.DARK -> R.string.settings_appearance_dark
-                },
-            ),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-        )
+        Column {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

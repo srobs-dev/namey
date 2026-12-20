@@ -43,4 +43,14 @@
         android:textColor="@color/widget_text"
         android:layout_marginStart="12dp"
         android:gravity="center_vertical|end" />
+
+    <LinearLayout
+        android:id="@+id/widget_names"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2"
+        android:gravity="center_vertical|end"
+        android:orientation="horizontal"
+        android:layout_marginStart="12dp"
+        android:visibility="gone" />
 </LinearLayout>

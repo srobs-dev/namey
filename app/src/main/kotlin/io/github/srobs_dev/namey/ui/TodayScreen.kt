@@ -49,6 +49,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarChoice
+import io.github.srobs_dev.namey.data.CalendarInfo
+import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Theme
@@ -90,7 +93,7 @@ fun TodayScreen(
 
 /** The name of the app, written with the N from its icon. */
 @Composable
-private fun Logo() {
+fun Logo() {
     val name = stringResource(R.string.app_name)
     val look = LocalLook.current
     Box(
@@ -165,7 +168,7 @@ private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
                                 modifier = Modifier.heightIn(min = 48.dp),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
-                                SingleLineText(name.text, style)
+                                NameText(name, style)
                             }
                         }
                     }
@@ -352,11 +355,16 @@ private fun TodayScreenPreview() {
         NameyApp(
             today = LocalDate.of(2026, 12, 24),
             calendar = calendar,
+            enabled = listOf(CalendarInfo.SK),
             onCongratulate = {},
             appearance = Appearance.SYSTEM,
             onAppearanceChange = {},
             theme = Theme.BLUE,
             onThemeChange = {},
+            calendars = listOf(CalendarChoice(CalendarInfo.SK, on = true), CalendarChoice(CalendarInfo.CZ, on = false)),
+            onCalendarsChange = {},
+            language = Language.SYSTEM,
+            onLanguageChange = {},
         )
     }
 }
