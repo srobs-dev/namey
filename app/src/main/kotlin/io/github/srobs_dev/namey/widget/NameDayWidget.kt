@@ -225,7 +225,7 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
             when (layout) {
                 WidgetLayout.COMPACT -> fillCompact(w - text.dp(32), h - text.dp(12))
                 WidgetLayout.SQUARE -> fillSquare(w - text.dp(32), h - text.dp(24))
-                WidgetLayout.STRIP -> fillStrip((w - text.dp(52)) * 2 / 3, h - text.dp(16))
+                WidgetLayout.STRIP -> fillStrip(w - text.dp(40), h - text.dp(16))
                 WidgetLayout.MEDIUM -> fillMedium(w - text.dp(124), h - text.dp(24))
             }
         }
@@ -243,6 +243,7 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         setViewVisibility(R.id.widget_names, View.GONE)
         removeAllViews(R.id.widget_names)
         if (layout != WidgetLayout.MEDIUM) setViewVisibility(R.id.widget_date, View.VISIBLE)
+        if (layout == WidgetLayout.STRIP) setTextViewTextSize(R.id.widget_date, TypedValue.COMPLEX_UNIT_SP, 14f)
         if (layout == WidgetLayout.SQUARE || layout == WidgetLayout.MEDIUM) {
             setViewVisibility(R.id.widget_more, View.GONE)
             setInt(R.id.widget_more, "setMaxLines", 1)
@@ -294,15 +295,22 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
     }
 
     private fun RemoteViews.fillStrip(width: Float, height: Float) {
-        setTextViewText(
-            R.id.widget_date,
-            tagged(today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) }),
-        )
+        // The date keeps the room it needs, at most half, and the names get the rest.
+        val date = tagged(today.date.localized("EEEdM", locale).replaceFirstChar { it.titlecase(locale) })
+        val dateSize = text.sizeFor(date.toString(), text.sp(14).coerceAtMost(height / text.lineHeight), width / 2)
+        setText(R.id.widget_date, date, dateSize)
+        val namesWidth = width - text.width(date.toString(), dateSize) - text.dp(12)
+
         val max = text.sp(24).coerceAtMost(height / text.lineHeight)
+        val min = text.sp(STRIP_MIN)
         if (chips) {
-            showRows(R.id.widget_name, R.id.widget_names, listOf(firstWithMore(today.names, max, width, stripColor, toEnd = true)))
+            showRows(
+                R.id.widget_name,
+                R.id.widget_names,
+                listOf(firstWithMore(today.names, max, min, namesWidth, stripColor, toEnd = true)),
+            )
         } else {
-            setTextViewText(R.id.widget_name, text.oneLine(names, max, text.dp(16), width))
+            setTextViewText(R.id.widget_name, text.oneLine(names, max, min, namesWidth).first)
         }
     }
 
@@ -345,15 +353,16 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         val tomorrowLabel = context.getString(R.string.widget_tomorrow)
         setText(R.id.widget_tomorrow_label, tomorrowLabel, tomorrowSize)
         val tomorrowWidth = width - text.width(tomorrowLabel, tomorrowSize) - text.dp(8)
+        val tomorrowMin = text.sp(TOMORROW_MIN)
         if (codes && tomorrow.names.isNotEmpty()) {
             showRows(
                 R.id.widget_tomorrow,
                 R.id.widget_tomorrow_names,
-                listOf(firstWithMore(tomorrow.names, tomorrowSize, tomorrowWidth, nameColor, toEnd = true)),
+                listOf(firstWithMore(tomorrow.names, tomorrowSize, tomorrowMin, tomorrowWidth, nameColor, toEnd = true)),
             )
         } else {
-            val line = text.oneLine(tomorrow.namesOrNobody(), tomorrowSize, tomorrowSize * 0.85f, tomorrowWidth)
-            setText(R.id.widget_tomorrow, line, text.sizeFor(line.toString(), tomorrowSize, tomorrowWidth))
+            val (line, size) = text.oneLine(tomorrow.namesOrNobody(), tomorrowSize, tomorrowMin, tomorrowWidth)
+            setText(R.id.widget_tomorrow, line, size)
         }
     }
 
@@ -484,27 +493,52 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         return text.sizeFor(name.text, max, width - chip.width(codes, first))
     }
 
-    /** The first of [names] with its codes, and how many more there are, on one line. */
+    /**
+     * The first of [names] with its codes, and how many more there are, on one line, never smaller than [min].
+     * When that does not fit, the count goes first, and then the name gets shorter. The codes always stay.
+     */
     private fun firstWithMore(
         names: List<Name>,
         max: Float,
+        min: Float,
         width: Float,
         color: ThemedResource?,
         toEnd: Boolean,
     ): RemoteViews {
         val first = names.first()
+        val codes = first.codes()
         val more = if (names.size > 1) text.more(names.size - 1) else null
-        val moreWidth = more?.let { text.width(it, max * MORE) + text.dp(6) } ?: 0f
-        val size = fit(first, max, width - moreWidth)
-        return row(first, size, color, more?.let { it to size * MORE }).apply {
+        val least = min.coerceAtMost(max)
+        fun room(size: Float, withMore: Boolean): Float {
+            val moreWidth = if (withMore && more != null) text.width(more, size * MORE) + text.dp(6) else 0f
+            return width - chip.width(codes, size) - moreWidth
+        }
+
+        val withMore = more?.let { text.largest(max, least) { text.fits(first.text, it, room(it, true)) } }
+        val alone = if (withMore == null) text.largest(max, least) { text.fits(first.text, it, room(it, false)) } else null
+        val size = withMore ?: alone ?: least
+        val shown = more.takeIf { withMore != null }
+        // Only a name too long even at the least size is shortened.
+        val nameWidth = if (withMore == null && alone == null) room(least, false) else null
+        return row(first, size, color, shown?.let { it to size * MORE }, nameWidth).apply {
             if (toEnd) setInt(R.id.widget_row, "setGravity", Gravity.END or Gravity.CENTER_VERTICAL)
         }
     }
 
-    /** A name of [size] pixels with its codes, and perhaps a count of more names in a smaller size. */
-    private fun row(name: Name, size: Float, color: ThemedResource?, more: Pair<String, Float>? = null): RemoteViews =
+    /**
+     * A name of [size] pixels with its codes, and perhaps a count of more names in a smaller size.
+     * A name wider than [nameWidth] pixels is shortened, so that the codes after it stay in view.
+     */
+    private fun row(
+        name: Name,
+        size: Float,
+        color: ThemedResource?,
+        more: Pair<String, Float>? = null,
+        nameWidth: Float? = null,
+    ): RemoteViews =
         RemoteViews(context.packageName, if (neon) R.layout.widget_name_row_neon else R.layout.widget_name_row).apply {
             setText(R.id.widget_row_name, name.text, size)
+            if (nameWidth != null) setInt(R.id.widget_row_name, "setMaxWidth", nameWidth.toInt().coerceAtLeast(0))
             val codes = name.codes()
             setImageViewBitmap(R.id.widget_row_chip, chip.bitmap(codes, size))
             setContentDescription(R.id.widget_row_chip, codes)
@@ -677,5 +711,9 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
 
         /** How large "and 2 more" is beside a name. */
         const val MORE = 0.8f
+
+        /** The least sizes in sp of names in the strip and of tomorrow's names. Below them, less is shown. */
+        const val STRIP_MIN = 16
+        const val TOMORROW_MIN = 13
     }
 }

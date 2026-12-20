@@ -25,7 +25,9 @@ internal class WidgetChip(context: Context) {
     private val scaledDensity = context.resources.displayMetrics.scaledDensity
     private val cache = HashMap<Pair<String, Int>, Bitmap>()
 
-    private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
+    private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(WidgetText.font(context), Typeface.BOLD)
+    }
     private val codePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         color = Color.WHITE
