@@ -1,0 +1,1 @@
+Narrower widgets are easier to read: names keep a minimum size, and when they do not fit, "and N more" makes room first.

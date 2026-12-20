@@ -1,0 +1,1 @@
+Užšie widgety sú čitateľnejšie: meno má najmenšiu veľkosť, a keď sa nezmestí, najprv ustúpi „a ešte N“.

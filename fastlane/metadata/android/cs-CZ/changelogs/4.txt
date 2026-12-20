@@ -1,0 +1,1 @@
+Užší widgety jsou čitelnější: jméno má nejmenší velikost, a když se nevejde, nejdřív ustoupí „a další N“.
