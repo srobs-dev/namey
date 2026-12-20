@@ -1,13 +1,12 @@
 Namey ukáže, kto má dnes meniny. Je malá, funguje bez internetu, nemá reklamy a nikoho nesleduje.
 
 - Dnešné mená na prvý pohľad a pod nimi najbližšie meniny
-- Widget na ploche, ktorý sa o polnoci sám prepne a prispôsobí sa veľkosti, akú mu dáte
+- Slovenský a český kalendár, jeden alebo oba, v poradí, aké si určíte
+- Widget na ploche, ktorý sa o polnoci sám prepne a prispôsobí sa veľkosti, akú mu dáte. Môže ukazovať kalendáre zvolené v appke alebo jeden konkrétny.
 - Hľadanie mena s diakritikou aj bez nej
 - Celý rok v jednom zozname
 - Denné upozornenie v čase, ktorý si vyberiete, ak ho chcete
 - Šesť tém: Modrá, Neon, Bitcoin, Pastel, Les a Hory, každá svetlá aj tmavá, s ikonou appky do páru
-- Po slovensky a po anglicky
-
-Namey má zatiaľ oficiálny slovenský kalendár. Ďalšie krajiny sú v pláne.
+- Po slovensky, po česky a po anglicky
 
 Appka nemá prístup na internet a nič o vás nezbiera.

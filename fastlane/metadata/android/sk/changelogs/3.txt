@@ -1,0 +1,4 @@
+Český kalendár. Zapnete jeden alebo viac kalendárov a určíte ich poradie.
+Ak je zapnutých viac kalendárov, pri menách je skratka SK alebo CZ.
+Widget môže ukazovať kalendáre zvolené v appke alebo jeden konkrétny.
+Appka je aj po česky a jazyk si vyberiete v Nastaveniach.

@@ -1,0 +1,12 @@
+Namey ukáže, kdo má dnes jmeniny. Je malá, funguje bez internetu, nemá reklamy a nikoho nesleduje.
+
+- Dnešní jména na první pohled a pod nimi nejbližší jmeniny
+- Český a slovenský kalendář, jeden nebo oba, v pořadí, jaké si určíte
+- Widget na ploše, který se o půlnoci sám přepne a přizpůsobí se velikosti, jakou mu dáte. Může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní.
+- Hledání jména s diakritikou i bez ní
+- Celý rok v jednom seznamu
+- Denní upozornění v čase, který si vyberete, pokud ho chcete
+- Šest motivů: Modrý, Neon, Bitcoin, Pastel, Les a Hory, každý světlý i tmavý, s ikonou aplikace do páru
+- Česky, slovensky a anglicky
+
+Aplikace nemá přístup na internet a nic o vás nesbírá.

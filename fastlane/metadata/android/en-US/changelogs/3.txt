@@ -1,0 +1,4 @@
+A Czech calendar. Turn on one or more calendars and set their order.
+With more than one calendar on, names have the code SK or CZ.
+A widget can show the calendars chosen in the app, or one particular calendar.
+The app is now also in Czech, and you can choose the language in Settings.

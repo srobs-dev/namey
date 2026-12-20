@@ -1,0 +1,4 @@
+Český kalendář. Zapněte jeden nebo více kalendářů a určete jejich pořadí.
+Když je zapnutých více kalendářů, u jmen je zkratka SK nebo CZ.
+Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní.
+Aplikace je nově i česky a jazyk si vyberete v Nastavení.
