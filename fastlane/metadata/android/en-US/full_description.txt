@@ -2,10 +2,11 @@ Namey shows whose name day it is today. It is small, works offline and has no ad
 
 - Today's names at a glance, followed by the name days coming up next
 - Slovak and Czech name-day calendars, one or both, in the order you choose
-- A home-screen widget that changes at midnight and adapts to the size you give it. It can show the calendars chosen in the app, or one particular calendar.
-- Search for a name, with or without diacritics
-- The whole year in one list
-- An optional daily reminder at a time you choose
+- A star for the names that matter to you. They come first everywhere, and you can keep them even from a calendar that is off.
+- Add a name day to your phone's calendar with one tap, every year
+- A home-screen widget that changes at midnight and adapts to the size you give it. Each widget has its own settings: calendar, order of names and tomorrow's name.
+- Search for a name, with or without diacritics, and the whole year in one list
+- A reminder at a time you choose: every day, or only for names with a star, also a few days ahead
 - Six themes: Blue, Neon, Bitcoin, Pastel, Forest and Mountains, each light and dark, with a matching app icon
 - In English, Slovak and Czech
 

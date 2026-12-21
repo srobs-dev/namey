@@ -6,8 +6,8 @@ It works offline, with no ads, no tracking and no Google services.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Today's names and the next name days">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Searching for a name">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="The whole year in dark appearance">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="A day with its names and stars">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="The whole year in dark appearance, with names that have a star">
 </p>
 
 <p>
@@ -18,9 +18,11 @@ It works offline, with no ads, no tracking and no Google services.
 
 - Today's names and the name days coming up next
 - Slovak and Czech calendars, one or both, in the order you choose
-- Home-screen widget that changes at midnight and adapts to its size
+- A star for the names that matter to you, even from a calendar that is off
+- Add a name day to your phone's calendar, every year
+- Home-screen widgets that change at midnight and adapt to their size, each with its own settings
 - Search with or without diacritics, and the whole year in one list
-- Optional daily reminder at a time you choose
+- Optional reminder: every day, or only for names with a star
 - Six themes, each light and dark, and six app icons to choose from
 - English, Slovak and Czech
 
@@ -30,14 +32,40 @@ When you first open Namey, choose the calendars you want to use. You can change 
 Settings: turn calendars on or off and drag them into the order you like. With more than one
 calendar on, each name shows the code of its calendar, such as SK or CZ.
 
+## Days and stars
+
+Tap any day, in Today or in Search, to see its names. There you can:
+
+- Give a name a star. Names with a star come first everywhere: in Today, in Search, in the widget
+  and in the reminder. A name with a star from a calendar that is off still shows, with its code.
+- Add the name day to your calendar. Choose the names, and Namey opens your calendar app with an
+  all-day event that repeats every year. If your calendar app does not take the repetition, turn
+  it on there.
+
+In Search, "With a star" lists only the names with a star.
+
 ## Widgets
 
-A widget can show the calendars chosen in the app, or one particular calendar, even one that is off
-in the app. Its code then shows by the date.
+When you add a widget, its settings open. Each widget has its own:
 
-- Android 12 and newer: touch and hold the widget, open its settings (a gear or a pencil,
-  depending on the launcher) and choose the calendar.
-- Android 8 to 11: choose it when you add the widget.
+- Calendars: the ones chosen in the app, or one particular calendar, even one that is off in the
+  app. Its code then shows by the date.
+- Order of names from several calendars: taking turns, or by calendar.
+- Tomorrow's name, in the large widget.
+
+To change them later on Android 12 and newer, touch and hold the widget and open its settings (a
+gear or a pencil, depending on the launcher). On Android 8 to 11, remove the widget and add it
+again.
+
+## Reminder
+
+In Settings, under Reminders, choose when a notification comes, at the time you choose:
+
+- Off
+- Only names with a star: on their name day, and if you like also 1 day, 3 days or a week before
+- Every day: who has their name day today and tomorrow
+
+There is at most one notification a day.
 
 ## Install
 

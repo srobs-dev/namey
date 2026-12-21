@@ -1,11 +1,12 @@
-Namey ukáže, kdo má dnes jmeniny. Je malá, funguje bez internetu, nemá reklamy a nikoho nesleduje.
+Namey ukáže, kdo má dnes svátek. Je malá, funguje bez internetu, nemá reklamy a nikoho nesleduje.
 
-- Dnešní jména na první pohled a pod nimi nejbližší jmeniny
+- Dnešní jména na první pohled a pod nimi nejbližší svátky
 - Český a slovenský kalendář, jeden nebo oba, v pořadí, jaké si určíte
-- Widget na ploše, který se o půlnoci sám přepne a přizpůsobí se velikosti, jakou mu dáte. Může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní.
-- Hledání jména s diakritikou i bez ní
-- Celý rok v jednom seznamu
-- Denní upozornění v čase, který si vyberete, pokud ho chcete
+- Hvězdička u jmen, na kterých vám záleží. Taková jména jsou všude první a můžete je mít i z vypnutého kalendáře.
+- Svátek přidáte jedním klepnutím do kalendáře v telefonu, každý rok
+- Widget na ploše, který se o půlnoci sám přepne a přizpůsobí se velikosti, jakou mu dáte. Každý widget má vlastní nastavení: kalendář, pořadí jmen a zítřejší jméno.
+- Hledání jména s diakritikou i bez ní, celý rok v jednom seznamu
+- Upozornění v čase, který si vyberete: každý den, nebo jen pro jména s hvězdičkou, i několik dní předem
 - Šest motivů: Modrý, Neon, Bitcoin, Pastel, Les a Hory, každý světlý i tmavý, s ikonou aplikace do páru
 - Česky, slovensky a anglicky
 

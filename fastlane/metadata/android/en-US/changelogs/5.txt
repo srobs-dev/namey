@@ -1,0 +1,4 @@
+Tap any day to give its names a star or add the name day to your phone's calendar.
+Names with a star come first everywhere, in the widget too, even when their calendar is off.
+Reminder: every day, or only for names with a star, also a few days ahead.
+Each widget has its own settings: calendar, order of names and tomorrow's name.

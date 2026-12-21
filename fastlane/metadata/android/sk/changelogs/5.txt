@@ -1,0 +1,4 @@
+Ťuknite na ktorýkoľvek deň: menám pridáte hviezdičku alebo pridáte meniny do kalendára v telefóne.
+Mená s hviezdičkou sú všade prvé, aj vo widgete, aj keď je ich kalendár vypnutý.
+Upozornenie: každý deň, alebo len pre mená s hviezdičkou, aj niekoľko dní vopred.
+Widget má vlastné nastavenia: kalendár, poradie mien a zajtrajšie meno.

@@ -1,0 +1,4 @@
+Klepněte na kterýkoli den: jménům přidáte hvězdičku nebo přidáte svátek do kalendáře v telefonu.
+Jména s hvězdičkou jsou všude první, i ve widgetu, i když je jejich kalendář vypnutý.
+Upozornění: každý den, nebo jen pro jména s hvězdičkou, i několik dní předem.
+Widget má vlastní nastavení: kalendář, pořadí jmen a zítřejší jméno.
