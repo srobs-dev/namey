@@ -23,11 +23,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.srobs_dev.namey.data.Appearance
+import io.github.srobs_dev.namey.data.CalendarInfo
 import io.github.srobs_dev.namey.data.CalendarChoice
 import io.github.srobs_dev.namey.data.Calendars
 import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.Stars
 import io.github.srobs_dev.namey.reminder.DailyReminder
 import io.github.srobs_dev.namey.ui.ChooseCalendarsScreen
 import io.github.srobs_dev.namey.ui.NameyApp
@@ -46,12 +48,20 @@ class NameyActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val settings = Settings(this)
         val calendars = Calendars(this)
+        val starStore = Stars(this)
+        // A new version may have moved or dropped names that have a star.
+        starStore.clean(NameDayCalendar.load(this, CalendarInfo.entries.map { it.id }))
         setContent {
             var appearance by remember { mutableStateOf(settings.appearance) }
             var choices by remember { mutableStateOf(calendars.choices()) }
             val gone = remember { calendars.gone() }
             val enabled = choices?.filter { it.on }?.map { it.calendar }
-            val calendar = remember(enabled) { enabled?.let { list -> NameDayCalendar.load(this, list.map { it.id }) } }
+            val base = remember(enabled) { enabled?.let { list -> NameDayCalendar.load(this, list.map { it.id }) } }
+            val others = remember(enabled) {
+                enabled?.let { list -> CalendarInfo.entries.filter { it !in list }.map { NameDayCalendar.load(this, it.id) } }
+            }
+            var stars by remember { mutableStateOf(starStore.all()) }
+            val calendar = remember(base, others, stars) { base?.with(stars, others.orEmpty()) }
             var theme by remember { mutableStateOf(settings.theme) }
             val darkTheme = when (appearance) {
                 Appearance.SYSTEM -> isSystemInDarkTheme()
@@ -93,6 +103,11 @@ class NameyActivity : ComponentActivity() {
                     calendar = calendar,
                     enabled = enabled,
                     onCongratulate = ::shareCongratulation,
+                    onStar = { name, day, starred ->
+                        starStore.set(name, day, starred)
+                        stars = starStore.all()
+                        NameDayWidget.refresh(this)
+                    },
                     appearance = appearance,
                     onAppearanceChange = {
                         appearance = it

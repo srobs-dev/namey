@@ -13,4 +13,4 @@
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     android:configure="io.github.srobs_dev.namey.widget.WidgetSetupActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional" />
+    android:widgetFeatures="reconfigurable" />

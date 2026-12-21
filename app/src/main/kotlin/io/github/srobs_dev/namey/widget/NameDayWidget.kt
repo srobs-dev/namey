@@ -34,6 +34,8 @@ import io.github.srobs_dev.namey.data.Name
 import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.Stars
+import io.github.srobs_dev.namey.data.WidgetOrder
 import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.localized
 import io.github.srobs_dev.namey.setAlarm
@@ -82,7 +84,11 @@ class NameDayWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         val calendars = Calendars(context)
-        ids.forEach(calendars::forgetWidget)
+        val settings = Settings(context)
+        ids.forEach {
+            calendars.forgetWidget(it)
+            settings.forgetWidget(it)
+        }
     }
 
     override fun onDisabled(context: Context) {
@@ -126,10 +132,18 @@ private class WidgetSource(context: Context) {
     val context: Context = Language.apply(context)
     val calendars = Calendars(context)
     val enabled = calendars.enabled()
-    private val loaded = HashMap<List<CalendarInfo>, NameDayCalendar>()
+    private val stars = Stars(context).all()
+    private val loaded = HashMap<Pair<List<CalendarInfo>, Boolean>, NameDayCalendar>()
 
-    fun calendar(infos: List<CalendarInfo>): NameDayCalendar =
-        loaded.getOrPut(infos) { NameDayCalendar.load(context, infos.map { it.id }) }
+    /**
+     * The calendars [infos] with the names that have a star, first. With [others], also the names with a
+     * star from the calendars that are off.
+     */
+    fun calendar(infos: List<CalendarInfo>, others: Boolean): NameDayCalendar =
+        loaded.getOrPut(infos to others) {
+            val rest = if (others) CalendarInfo.entries.filter { it !in infos }.map { NameDayCalendar.load(context, it.id) } else emptyList()
+            NameDayCalendar.load(context, infos.map { it.id }).with(stars, rest)
+        }
 }
 
 /**
@@ -139,7 +153,8 @@ private class WidgetSource(context: Context) {
 private class WidgetContent(source: WidgetSource, widgetId: Int) {
     private val context = source.context
     private val locale = context.resources.configuration.locales[0]
-    private val showTomorrow = Settings(context).showTomorrow
+    private val showTomorrow = Settings(context).showTomorrow(widgetId)
+    private val order = Settings(context).widgetOrder(widgetId)
     private val appearance = Settings(context).appearance
     private val theme = widgetTheme(Settings(context).theme)
     private val neon = Settings(context).theme == Theme.NEON
@@ -152,21 +167,27 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
     /** Null before the user chose any calendar: the widget then asks for a choice. */
     private val shown = only?.let(::listOf) ?: source.enabled
 
-    /** Names have the codes of their calendars, except on a widget with one calendar. */
-    private val codes = only == null
+    /** Whether the widget shows two or more calendars; names then have their codes, see [Name.showsCodes]. */
+    private val several = only == null && (shown?.size ?: 0) > 1
     private val today: NameDay
     private val tomorrow: NameDay
 
     init {
         val date = LocalDate.now()
-        val calendar = shown?.let(source::calendar)
-        // One name from each calendar in turn, so that the first ones show every calendar.
-        today = calendar?.inTurns(date) ?: NameDay(date, emptyList())
-        tomorrow = calendar?.inTurns(date.plusDays(1)) ?: NameDay(date.plusDays(1), emptyList())
+        val calendar = shown?.let { source.calendar(it, others = only == null) }
+        // In turns, one name from each calendar, so that the first ones show every calendar.
+        fun day(date: LocalDate) = when {
+            calendar == null -> NameDay(date, emptyList())
+            order == WidgetOrder.TURNS -> calendar.inTurns(date)
+            else -> calendar.on(date)
+        }
+        today = day(date)
+        tomorrow = day(date.plusDays(1))
     }
 
     private val names = today.namesOrNobody()
-    private val chips = codes && today.names.isNotEmpty()
+    // Rows show the star of a name with a star and the codes, each lined up with the name.
+    private val chips = today.names.any { it.inRow() }
 
     /** [value] with the code of the widget's one calendar, if it has one. */
     private fun tagged(value: String) = if (only != null) "$value · ${only.code}" else value
@@ -354,7 +375,7 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         setText(R.id.widget_tomorrow_label, tomorrowLabel, tomorrowSize)
         val tomorrowWidth = width - text.width(tomorrowLabel, tomorrowSize) - text.dp(8)
         val tomorrowMin = text.sp(TOMORROW_MIN)
-        if (codes && tomorrow.names.isNotEmpty()) {
+        if (tomorrow.names.any { it.inRow() }) {
             showRows(
                 R.id.widget_tomorrow,
                 R.id.widget_tomorrow_names,
@@ -488,9 +509,8 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
 
     /** The largest size up to [max] at which [name] and its codes fit into [width]. */
     private fun fit(name: Name, max: Float, width: Float): Float {
-        val codes = name.codes()
-        val first = text.sizeFor(name.text, max, width - chip.width(codes, max))
-        return text.sizeFor(name.text, max, width - chip.width(codes, first))
+        val first = text.sizeFor(name.text, max, width - chipWidth(name, max))
+        return text.sizeFor(name.text, max, width - chipWidth(name, first))
     }
 
     /**
@@ -506,12 +526,11 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         toEnd: Boolean,
     ): RemoteViews {
         val first = names.first()
-        val codes = first.codes()
         val more = if (names.size > 1) text.more(names.size - 1) else null
         val least = min.coerceAtMost(max)
         fun room(size: Float, withMore: Boolean): Float {
             val moreWidth = if (withMore && more != null) text.width(more, size * MORE) + text.dp(6) else 0f
-            return width - chip.width(codes, size) - moreWidth
+            return width - chipWidth(first, size) - moreWidth
         }
 
         val withMore = more?.let { text.largest(max, least) { text.fits(first.text, it, room(it, true)) } }
@@ -540,8 +559,13 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
             setText(R.id.widget_row_name, name.text, size)
             if (nameWidth != null) setInt(R.id.widget_row_name, "setMaxWidth", nameWidth.toInt().coerceAtLeast(0))
             val codes = name.codes()
-            setImageViewBitmap(R.id.widget_row_chip, chip.bitmap(codes, size))
-            setContentDescription(R.id.widget_row_chip, codes)
+            if (codes.isEmpty() && !name.starred) {
+                setViewVisibility(R.id.widget_row_chip, View.GONE)
+            } else {
+                setImageViewBitmap(R.id.widget_row_chip, chip.bitmap(codes, name.starred, size))
+                val star = if (name.starred) context.getString(R.string.star_label) else null
+                setContentDescription(R.id.widget_row_chip, listOfNotNull(star, codes.ifEmpty { null }).joinToString(", "))
+            }
             colorize(R.id.widget_row_name, "setTextColor", color)
             colorize(R.id.widget_row_chip, "setColorFilter", color)
             if (more != null) {
@@ -568,7 +592,13 @@ private class WidgetContent(source: WidgetSource, widgetId: Int) {
         }
     }
 
-    private fun Name.codes() = countries.joinToString(" · ")
+    /** The codes of the name's calendars, or nothing when the name does not show them. */
+    private fun Name.codes() = if (showsCodes(several)) countries.joinToString(" · ") else ""
+
+    private fun chipWidth(name: Name, size: Float) = chip.width(name.codes(), name.starred, size)
+
+    /** Whether the name needs a row of its own: it has a star or shows its codes. */
+    private fun Name.inRow() = starred || showsCodes(several)
 
     private fun RemoteViews.setText(@IdRes id: Int, value: CharSequence, size: Float) {
         setTextViewText(id, value)

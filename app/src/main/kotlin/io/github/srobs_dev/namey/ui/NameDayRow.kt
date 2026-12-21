@@ -1,5 +1,6 @@
 package io.github.srobs_dev.namey.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,8 @@ fun NameDayRow(
     isLast: Boolean,
     isToday: Boolean = false,
     detail: String? = null,
+    muted: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val look = LocalLook.current
@@ -45,6 +48,7 @@ fun NameDayRow(
         Modifier
             .fillMaxWidth()
             .card(look, first = isFirst, last = isLast, color = if (isToday) colors.secondaryContainer else colors.surface)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(start = 20.dp, end = 20.dp, bottom = if (isLast) look.cardFrame.bottom else 0.dp),
     ) {
         if (!isFirst) ThemedDivider(look)
@@ -61,11 +65,11 @@ fun NameDayRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = dateColor,
                 )
-                Names(nameDay)
+                Names(nameDay, muted = muted)
             }
         } else {
             Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Names(nameDay, Modifier.weight(1f).alignByBaseline())
+                Names(nameDay, Modifier.weight(1f).alignByBaseline(), muted)
                 Column(Modifier.alignByBaseline(), horizontalAlignment = Alignment.End) {
                     Text(date, style = MaterialTheme.typography.bodyMedium, color = dateColor)
                     if (detail != null) {
@@ -78,7 +82,7 @@ fun NameDayRow(
 }
 
 @Composable
-private fun Names(nameDay: NameDay, modifier: Modifier = Modifier) {
+private fun Names(nameDay: NameDay, modifier: Modifier = Modifier, muted: Boolean = false) {
     val style = MaterialTheme.typography.bodyLarge
     val colors = MaterialTheme.colorScheme
     Column(modifier) {
@@ -86,7 +90,7 @@ private fun Names(nameDay: NameDay, modifier: Modifier = Modifier) {
             SingleLineText(stringResource(R.string.nobody), style.copy(color = colors.onSurfaceVariant))
         }
         nameDay.names.forEach {
-            NameText(it, style.copy(color = colors.onSurface, fontWeight = FontWeight.Medium))
+            NameText(it, style.copy(color = if (muted) colors.onSurfaceVariant else colors.onSurface, fontWeight = FontWeight.Medium))
         }
     }
 }

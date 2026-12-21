@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,6 +50,8 @@ import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.CalendarChoice
 import io.github.srobs_dev.namey.data.CalendarInfo
 import io.github.srobs_dev.namey.data.Language
+import io.github.srobs_dev.namey.data.Name
+import io.github.srobs_dev.namey.data.Settings
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.ui.theme.LocalLook
@@ -55,6 +59,7 @@ import io.github.srobs_dev.namey.ui.theme.Look
 import io.github.srobs_dev.namey.ui.theme.framed
 import io.github.srobs_dev.namey.ui.theme.glowing
 import java.time.LocalDate
+import java.time.MonthDay
 
 private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     TODAY(R.string.tab_today, R.drawable.ic_calendar),
@@ -68,6 +73,7 @@ fun NameyApp(
     calendar: NameDayCalendar,
     enabled: List<CalendarInfo>,
     onCongratulate: () -> Unit,
+    onStar: (Name, MonthDay, Boolean) -> Unit,
     appearance: Appearance,
     onAppearanceChange: (Appearance) -> Unit,
     theme: Theme,
@@ -78,6 +84,22 @@ fun NameyApp(
     onLanguageChange: (Language) -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    // The day whose names are open, as "2027-06-30", with "|CZ" when it was found in a calendar that is off.
+    var openDay by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val settings = remember(context) { Settings(context) }
+    var hintDone by remember { mutableStateOf(settings.dayHintDone) }
+    val open: (LocalDate, String?) -> Unit = { date, off ->
+        // A day of the year calendar that is over this year opens as its next name day.
+        val next = generateSequence(date) { MonthDay.from(date).let { day ->
+            generateSequence(it.year + 1) { y -> y + 1 }.first(day::isValidYear).let(day::atYear)
+        } }.first { !it.isBefore(today) }
+        openDay = next.toString() + off?.let { "|$it" }.orEmpty()
+        if (!hintDone) {
+            hintDone = true
+            settings.dayHintDone = true
+        }
+    }
     // Keeps the typed name and the scroll position while another tab is open.
     val tabStates = rememberSaveableStateHolder()
 
@@ -109,11 +131,29 @@ fun NameyApp(
             // The codes of the calendars show only when there is more than one.
             CompositionLocalProvider(LocalShowCodes provides (enabled.size > 1)) {
                 when (tab) {
-                    Tab.TODAY -> TodayScreen(today, calendar, onCongratulate, modifier)
-                    Tab.SEARCH -> SearchScreen(today, calendar, enabled, modifier)
+                    Tab.TODAY -> TodayScreen(
+                        today, calendar, onCongratulate, onOpen = { open(it, null) },
+                        showHint = !hintDone,
+                        onCloseHint = {
+                            hintDone = true
+                            settings.dayHintDone = true
+                        },
+                        modifier = modifier,
+                    )
+                    Tab.SEARCH -> SearchScreen(today, calendar, enabled, onOpen = open, modifier = modifier)
                     Tab.SETTINGS -> SettingsScreen(
                         appearance, onAppearanceChange, theme, onThemeChange,
                         calendars, onCalendarsChange, language, onLanguageChange, modifier,
+                    )
+                }
+                openDay?.let { value ->
+                    DaySheet(
+                        date = LocalDate.parse(value.substringBefore("|")),
+                        off = value.substringAfter("|", "").ifEmpty { null },
+                        today = today,
+                        calendar = calendar,
+                        onStar = onStar,
+                        onDismiss = { openDay = null },
                     )
                 }
             }

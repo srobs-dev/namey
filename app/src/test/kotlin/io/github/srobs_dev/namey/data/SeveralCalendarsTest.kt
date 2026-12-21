@@ -39,12 +39,12 @@ class SeveralCalendarsTest {
 
     @Test
     fun `a reminder with one calendar lists all names as before`() {
-        assertEquals("Adam, Eva, Peter", DailyReminder.namesText(sk.on(day).names, codes = false) { "and $it more" })
+        assertEquals("Adam, Eva, Peter", DailyReminder.namesText(sk.on(day).names, severalCalendars = false) { "and $it more" })
     }
 
     @Test
     fun `a reminder with two calendars shows three names with their codes, then a count`() {
-        val text = DailyReminder.namesText(both.inTurns(day).names, codes = true) { "and $it more" }
+        val text = DailyReminder.namesText(both.inTurns(day).names, severalCalendars = true) { "and $it more" }
         assertEquals("Adam (SK, CZ), Eva (SK), Šárka (CZ) and 1 more", text)
     }
 

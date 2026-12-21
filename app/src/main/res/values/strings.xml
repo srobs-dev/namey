@@ -40,11 +40,10 @@
     <string name="theme_pastel">Pastel</string>
     <string name="theme_forest">Forest</string>
     <string name="theme_mountains">Mountains</string>
-    <string name="settings_widget">Widget and reminders</string>
+    <string name="settings_widget">Widget</string>
     <string name="settings_tomorrow">Also show tomorrow\u2019s name</string>
-    <string name="settings_tomorrow_detail">On the larger widget</string>
-    <string name="settings_reminder">Daily reminder</string>
-    <string name="settings_reminder_detail">Every day at %1$s</string>
+    <string name="settings_tomorrow_detail">Below today\u2019s names</string>
+    <string name="settings_reminder">Reminder</string>
     <string name="settings_reminder_time">Time</string>
     <string name="settings_reminder_hour">Hour</string>
     <string name="settings_reminder_minute">Minute</string>
@@ -103,14 +102,13 @@
     <string name="move_down">Move down</string>
     <string name="settings_calendars">Calendars</string>
     <string name="settings_calendars_note">At least one calendar stays on. The order applies to Today, Search and the widget. Drag the handle to change it.</string>
-    <string name="settings_widget_hint">A widget can show the calendars chosen in the app, or one particular calendar. Touch and hold it on the home screen, then open its settings.</string>
-    <string name="settings_widget_hint_old">A widget can show the calendars chosen in the app, or one particular calendar. You choose this when you add the widget.</string>
+    <string name="settings_widget_hint">A widget can show the calendars chosen in the app, or one particular calendar. You also choose the order of names and tomorrow\u2019s name. Touch and hold the widget on the home screen, then tap Settings.</string>
+    <string name="settings_widget_hint_old">A widget can show the calendars chosen in the app, or one particular calendar. You also choose the order of names and tomorrow\u2019s name. You set this when you add the widget; to change it later, remove it and add it again.</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">Same as the phone</string>
     <string name="language_sk" translatable="false">Slovenčina</string>
     <string name="language_cs" translatable="false">Čeština</string>
     <string name="language_en" translatable="false">English</string>
-    <string name="search_elsewhere">Found %1$s: %2$s (%3$s). You can turn it on in Settings.</string>
     <string name="name_with_codes" translatable="false">%1$s (%2$s)</string>
     <string name="with_code" translatable="false">%1$s · %2$s</string>
     <string name="widget_choose">Choose a calendar</string>
@@ -124,4 +122,67 @@
     <string name="widget_setup_one">%1$s calendar</string>
     <string name="widget_setup_one_detail">Only this one, even if you turn it off in the app</string>
     <string name="done">Done</string>
+    <string name="star_label">with a star</string>
+    <string name="star_add">Add a star: %1$s</string>
+    <string name="star_remove">Remove the star: %1$s</string>
+    <string name="day_open">Open the day</string>
+    <string name="day_hint">Tap any day to give a name a star or to add the name day to your phone\u2019s calendar.</string>
+    <string name="day_off_calendar">%1$s calendar · off</string>
+    <string name="day_off_note">This calendar is off. You still see its names with a star.</string>
+    <string name="day_add_to_calendar">Add to calendar</string>
+    <string name="when_today">today</string>
+    <string name="back">Back</string>
+    <string name="export_choose">Which names go into the calendar event?</string>
+    <string name="export_event">Event: %1$s</string>
+    <string name="export_no_name">Event: no name yet</string>
+    <string name="export_every_year">%1$s · every year</string>
+    <string name="export_repeat_note">If your calendar app does not take the repetition, turn it on there.</string>
+    <string name="export_open">Open calendar</string>
+    <string name="export_title">Name day: %1$s</string>
+    <string name="export_no_app">There is no calendar app on this phone.</string>
+    <string name="search_starred">With a star</string>
+    <string name="search_starred_none">No names with a star yet.</string>
+    <string name="search_starred_empty">No name with a star matches.</string>
+    <string name="search_starred_how">Tap a day, then tap the star by a name.</string>
+    <string name="search_elsewhere_title">In other calendars (%1$d)</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_reminder_ahead">Names with a star ahead</string>
+    <string name="reminder_mode_off">Off</string>
+    <string name="reminder_mode_starred">Only names with a star</string>
+    <string name="reminder_mode_daily">Every day</string>
+    <string name="reminder_mode_off_detail">Nothing comes</string>
+    <string name="reminder_mode_starred_detail">Only for names with a star</string>
+    <string name="reminder_mode_daily_detail">Who has their name day today and tomorrow</string>
+    <string name="reminder_starred_none">You have no names with a star yet</string>
+    <plurals name="reminder_starred_count">
+        <item quantity="one">%1$d name with a star</item>
+        <item quantity="other">%1$d names with a star</item>
+    </plurals>
+    <string name="reminder_ahead_none">No</string>
+    <string name="reminder_ahead_1">1 day</string>
+    <string name="reminder_ahead_3">3 days</string>
+    <string name="reminder_ahead_7">A week</string>
+    <string name="reminder_ahead_note">On the name day itself the reminder always comes. This is extra, a few days before.</string>
+    <string name="reminder_channel">Name days</string>
+    <string name="reminder_nobody_today">No name day today</string>
+    <plurals name="reminder_title_tomorrow">
+        <item quantity="one">Name day tomorrow: %1$s</item>
+        <item quantity="other">Name days tomorrow: %1$s</item>
+    </plurals>
+    <plurals name="reminder_title_in_3">
+        <item quantity="one">Name day in 3 days: %1$s</item>
+        <item quantity="other">Name days in 3 days: %1$s</item>
+    </plurals>
+    <plurals name="reminder_title_in_7">
+        <item quantity="one">Name day in a week: %1$s</item>
+        <item quantity="other">Name days in a week: %1$s</item>
+    </plurals>
+    <string name="reminder_in_3">In 3 days: %1$s (%2$s)</string>
+    <string name="reminder_in_7">In a week: %1$s (%2$s)</string>
+    <string name="widget_setup_more">Large widget</string>
+    <string name="widget_setup_order">Names from several calendars</string>
+    <string name="widget_order_turns">Taking turns</string>
+    <string name="widget_order_calendars">By calendar</string>
+    <string name="widget_order_note">Applies with As in the app. Names with a star always come first.</string>
+    <string name="widget_setup_later">To change this later, touch and hold the widget on the home screen and tap Settings. On Android 8 to 11, remove the widget and add it again.</string>
 </resources>

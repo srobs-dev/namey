@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,8 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.CalendarInfo
+import io.github.srobs_dev.namey.data.NameDay
 import io.github.srobs_dev.namey.data.NameDayCalendar
 import io.github.srobs_dev.namey.ui.theme.LocalLook
 import kotlinx.coroutines.launch
@@ -44,27 +48,31 @@ fun SearchScreen(
     today: LocalDate,
     calendar: NameDayCalendar,
     enabled: List<CalendarInfo>,
+    onOpen: (LocalDate, String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val matches = remember(query, today, calendar) { calendar.search(query, today) }
-    val context = LocalContext.current
-    // The calendars that are off, read only when a name is not found in the others.
-    val others = remember(enabled) {
-        lazy { CalendarInfo.entries.filter { it !in enabled }.map { it to NameDayCalendar.load(context, it.id) } }
-    }
-    val elsewhere = remember(query, today, others) {
-        if (query.isBlank() || matches.isNotEmpty()) {
-            null
-        } else {
-            others.value.firstNotNullOfOrNull { (info, other) ->
-                other.search(query, today).firstOrNull()?.let { Triple(info, it.names.first().text, it.date) }
+    var starredOnly by rememberSaveable { mutableStateOf(false) }
+    val matches = remember(query, today, calendar, starredOnly) {
+        if (starredOnly) {
+            val prefix = query.trim()
+            calendar.starred(today).mapNotNull { day ->
+                val found = if (prefix.isEmpty()) day.names else calendar.search(prefix, today).find { it.date == day.date }
+                    ?.names?.filter { it.starred }.orEmpty()
+                found.takeIf { it.isNotEmpty() }?.let { NameDay(day.date, it) }
             }
+        } else {
+            calendar.search(query, today)
         }
+    }
+    // Names found in calendars that are off and that have no star yet.
+    val elsewhere = remember(query, today, calendar, starredOnly) {
+        if (starredOnly) emptyList() else calendar.searchOthers(query, today)
     }
     val months = remember(today) { monthsFrom(today) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val showYear = query.isBlank() && !starredOnly
 
     ReturningHeader(
         list = list,
@@ -80,9 +88,30 @@ fun SearchScreen(
                 onChange = { query = it },
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
-            if (query.isBlank()) {
-                MonthChips(months, list) { index ->
-                    scope.launch { list.scrollToItem(itemsBeforeMonth(months, index)) }
+            // The star stays in place; the months scroll beside it.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(
+                    selected = starredOnly,
+                    onClick = {
+                        starredOnly = !starredOnly
+                        scope.launch { list.scrollToItem(0) }
+                    },
+                    label = { Text(stringResource(R.string.search_starred)) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_star),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = LocalLook.current.colors.star,
+                        )
+                    },
+                    shape = LocalLook.current.chipShape,
+                    modifier = Modifier.padding(start = 24.dp),
+                )
+                if (showYear) {
+                    MonthChips(months, list, today, start = 8.dp, modifier = Modifier.weight(1f)) { index ->
+                        scope.launch { list.scrollToItem(itemsBeforeMonth(months, index, today)) }
+                    }
                 }
             }
         },
@@ -93,18 +122,22 @@ fun SearchScreen(
             contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
         ) {
             when {
-                query.isBlank() -> yearCalendar(months, today, calendar)
+                showYear -> yearCalendar(months, today, calendar) { onOpen(it, null) }
 
                 matches.isEmpty() -> item(key = "empty") {
-                    val where = stringResource(enabled.singleOrNull()?.inside ?: R.string.calendars_on_inside)
                     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Hint(stringResource(R.string.search_empty, where))
-                        elsewhere?.let { (info, name, date) ->
+                        if (starredOnly && query.isBlank()) {
+                            Hint(stringResource(R.string.search_starred_none))
                             Text(
-                                text = stringResource(R.string.search_elsewhere, stringResource(info.inside), name, date.localized("dM")),
+                                text = stringResource(R.string.search_starred_how),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        } else if (starredOnly) {
+                            Hint(stringResource(R.string.search_starred_empty))
+                        } else {
+                            val where = stringResource(enabled.singleOrNull()?.inside ?: R.string.calendars_on_inside)
+                            Hint(stringResource(R.string.search_empty, where))
                         }
                     }
                 }
@@ -115,25 +148,39 @@ fun SearchScreen(
                             SectionTitle(stringResource(R.string.search_results, matches.sumOf { it.names.size }))
                         }
                     }
-                    itemsIndexed(matches) { index, match ->
-                        val isToday = match.date == today
-                        NameDayRow(
-                            nameDay = match,
-                            date = if (isToday) {
-                                stringResource(R.string.tab_today)
-                            } else {
-                                match.date.localized("EEEdM")
-                            },
-                            isFirst = index == 0,
-                            isLast = index == matches.lastIndex,
-                            isToday = isToday,
-                            detail = if (isToday) null else daysUntil(match.date, today),
-                        )
+                    itemsIndexed(matches, key = { _, it -> "r" + it.date }) { index, match ->
+                        ResultRow(match, today, index == 0, index == matches.lastIndex) { onOpen(match.date, null) }
                     }
+                }
+            }
+            if (elsewhere.isNotEmpty()) {
+                item(key = "elsewhere") {
+                    Box(Modifier.padding(top = 24.dp, bottom = 12.dp)) {
+                        SectionTitle(stringResource(R.string.search_elsewhere_title, elsewhere.sumOf { it.names.size }))
+                    }
+                }
+                itemsIndexed(elsewhere, key = { _, it -> "o" + it.date + it.names.first().countries.first() }) { index, match ->
+                    val country = match.names.first().countries.first()
+                    ResultRow(match, today, index == 0, index == elsewhere.lastIndex, muted = true) { onOpen(match.date, country) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ResultRow(match: NameDay, today: LocalDate, first: Boolean, last: Boolean, muted: Boolean = false, onClick: () -> Unit) {
+    val isToday = match.date == today
+    NameDayRow(
+        nameDay = match,
+        date = if (isToday) stringResource(R.string.tab_today) else match.date.localized("EEEdM"),
+        isFirst = first,
+        isLast = last,
+        isToday = isToday && !muted,
+        detail = if (isToday) null else daysUntil(match.date, today),
+        muted = muted,
+        onClick = onClick,
+    )
 }
 
 @Composable

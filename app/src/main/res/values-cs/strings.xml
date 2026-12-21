@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <plurals name="today_label">
-        <item quantity="one">Dnes má jmeniny</item>
-        <item quantity="few">Dnes mají jmeniny</item>
-        <item quantity="many">Dnes mají jmeniny</item>
-        <item quantity="other">Dnes mají jmeniny</item>
+        <item quantity="one">Dnes má svátek</item>
+        <item quantity="few">Dnes mají svátek</item>
+        <item quantity="many">Dnes mají svátek</item>
+        <item quantity="other">Dnes mají svátek</item>
     </plurals>
-    <string name="today_nobody">Dnes nikdo nemá jmeniny</string>
+    <string name="today_nobody">Dnes nikdo nemá svátek</string>
     <string name="nobody">Bez oslavence</string>
     <string name="congratulate">Popřát</string>
     <string name="congratulation_text">Všechno nejlepší k svátku!</string>
-    <string name="upcoming">Nejbližší jmeniny</string>
+    <string name="upcoming">Nejbližší svátky</string>
 
     <string name="tab_today">Dnes</string>
     <string name="tab_search">Hledat</string>
     <string name="tab_settings">Nastavení</string>
 
-    <string name="search_title">Kdy má jmeniny…</string>
+    <string name="search_title">Kdy má svátek…</string>
     <string name="search_label">Jméno</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_results">Výsledky (%1$d)</string>
@@ -43,11 +43,10 @@
     <string name="theme_pastel">Pastel</string>
     <string name="theme_forest">Les</string>
     <string name="theme_mountains">Hory</string>
-    <string name="settings_widget">Widget a upozornění</string>
+    <string name="settings_widget">Widget</string>
     <string name="settings_tomorrow">Ukázat i zítřejší jméno</string>
-    <string name="settings_tomorrow_detail">Na větším widgetu</string>
-    <string name="settings_reminder">Denní upozornění</string>
-    <string name="settings_reminder_detail">Každý den v %1$s</string>
+    <string name="settings_tomorrow_detail">Pod dnešními jmény</string>
+    <string name="settings_reminder">Upozornění</string>
     <string name="settings_reminder_time">Čas</string>
     <string name="settings_reminder_hour">Hodina</string>
     <string name="settings_reminder_minute">Minuta</string>
@@ -71,15 +70,15 @@
     <string name="close">Zavřít</string>
 
     <plurals name="reminder_title">
-        <item quantity="one">Dnes má jmeniny %1$s</item>
-        <item quantity="few">Dnes mají jmeniny %1$s</item>
-        <item quantity="many">Dnes mají jmeniny %1$s</item>
-        <item quantity="other">Dnes mají jmeniny %1$s</item>
+        <item quantity="one">Dnes má svátek %1$s</item>
+        <item quantity="few">Dnes mají svátek %1$s</item>
+        <item quantity="many">Dnes mají svátek %1$s</item>
+        <item quantity="other">Dnes mají svátek %1$s</item>
     </plurals>
     <string name="reminder_tomorrow">Zítra: %1$s</string>
 
-    <string name="widget_description">Kdo má jmeniny dnes a zítra</string>
-    <string name="widget_small_date">%1$s · jmeniny</string>
+    <string name="widget_description">Kdo má svátek dnes a zítra</string>
+    <string name="widget_small_date">%1$s · svátek</string>
     <plurals name="widget_more">
         <item quantity="one">a ještě %1$d</item>
         <item quantity="few">a další %1$d</item>
@@ -87,7 +86,7 @@
         <item quantity="other">a dalších %1$d</item>
     </plurals>
     <string name="widget_tomorrow">Zítra</string>
-    <string name="widget_preview_label">Dnes má jmeniny</string>
+    <string name="widget_preview_label">Dnes má svátek</string>
     <string name="widget_preview_weekday">út</string>
     <string name="widget_preview_month">pro</string>
 
@@ -106,11 +105,10 @@
     <string name="move_down">Posunout níž</string>
     <string name="settings_calendars">Kalendáře</string>
     <string name="settings_calendars_note">Alespoň jeden kalendář musí zůstat zapnutý. Pořadí platí v Dnes, v Hledat i ve widgetu. Změníte ho přetažením za úchyt.</string>
-    <string name="settings_widget_hint">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Podržte ho na ploše a otevřete jeho nastavení.</string>
-    <string name="settings_widget_hint_old">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Vyberete to při přidání widgetu.</string>
+    <string name="settings_widget_hint">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Vyberete i pořadí jmen a zítřejší jméno. Podržte widget na ploše a klepněte na Nastavení.</string>
+    <string name="settings_widget_hint_old">Widget může ukazovat kalendáře zvolené v aplikaci, nebo jeden konkrétní. Vyberete i pořadí jmen a zítřejší jméno. Nastavíte to při přidání widgetu; později ho odeberte a přidejte znovu.</string>
     <string name="settings_language">Jazyk</string>
     <string name="settings_language_system">Podle telefonu</string>
-    <string name="search_elsewhere">Nalezeno %1$s: %2$s (%3$s). Zapnete ho v Nastavení.</string>
     <string name="widget_choose">Vyberte kalendář</string>
     <string name="widget_choose_tap">Klepněte sem</string>
     <string name="widget_choose_long">Klepněte a vyberte, které kalendáře chcete používat</string>
@@ -122,4 +120,75 @@
     <string name="widget_setup_one">%1$s kalendář</string>
     <string name="widget_setup_one_detail">Jen tento, i když ho v aplikaci vypnete</string>
     <string name="done">Hotovo</string>
+    <string name="star_label">s hvězdičkou</string>
+    <string name="star_add">Přidat hvězdičku: %1$s</string>
+    <string name="star_remove">Odebrat hvězdičku: %1$s</string>
+    <string name="day_open">Otevřít den</string>
+    <string name="day_hint">Klepněte na kterýkoli den: přidáte jménu hvězdičku nebo svátek do kalendáře v telefonu.</string>
+    <string name="day_off_calendar">%1$s kalendář · vypnutý</string>
+    <string name="day_off_note">Tento kalendář máte vypnutý. Jména s hvězdičkou z něj uvidíte i tak.</string>
+    <string name="day_add_to_calendar">Přidat do kalendáře</string>
+    <string name="when_today">dnes</string>
+    <string name="back">Zpět</string>
+    <string name="export_choose">Která jména dát do události v kalendáři?</string>
+    <string name="export_event">Událost: %1$s</string>
+    <string name="export_no_name">Událost: zatím bez jména</string>
+    <string name="export_every_year">%1$s · každý rok</string>
+    <string name="export_repeat_note">Pokud vaše aplikace kalendáře opakování nepřevezme, zapněte ho v ní.</string>
+    <string name="export_open">Otevřít kalendář</string>
+    <string name="export_title">Svátek: %1$s</string>
+    <string name="export_no_app">V telefonu není aplikace kalendáře.</string>
+    <string name="search_starred">S hvězdičkou</string>
+    <string name="search_starred_none">Zatím žádná jména s hvězdičkou.</string>
+    <string name="search_starred_empty">Mezi jmény s hvězdičkou toto jméno není.</string>
+    <string name="search_starred_how">Klepněte na den a u jména klepněte na hvězdičku.</string>
+    <string name="search_elsewhere_title">V dalších kalendářích (%1$d)</string>
+    <string name="settings_reminders">Upozornění</string>
+    <string name="settings_reminder_ahead">Jména s hvězdičkou předem</string>
+    <string name="reminder_mode_off">Vypnuto</string>
+    <string name="reminder_mode_starred">Jen jména s hvězdičkou</string>
+    <string name="reminder_mode_daily">Každý den</string>
+    <string name="reminder_mode_off_detail">Nepřijde nic</string>
+    <string name="reminder_mode_starred_detail">Jen pro jména s hvězdičkou</string>
+    <string name="reminder_mode_daily_detail">Kdo má dnes a zítra svátek</string>
+    <string name="reminder_starred_none">Zatím nemáte žádné jméno s hvězdičkou</string>
+    <plurals name="reminder_starred_count">
+        <item quantity="one">%1$d jméno s hvězdičkou</item>
+        <item quantity="few">%1$d jména s hvězdičkou</item>
+        <item quantity="many">%1$d jména s hvězdičkou</item>
+        <item quantity="other">%1$d jmen s hvězdičkou</item>
+    </plurals>
+    <string name="reminder_ahead_none">Ne</string>
+    <string name="reminder_ahead_1">1 den</string>
+    <string name="reminder_ahead_3">3 dny</string>
+    <string name="reminder_ahead_7">Týden</string>
+    <string name="reminder_ahead_note">V den svátku přijde upozornění vždy. Tohle je navíc, pár dní předtím.</string>
+    <string name="reminder_channel">Svátky</string>
+    <string name="reminder_nobody_today">Dnes nemá svátek nikdo</string>
+    <plurals name="reminder_title_tomorrow">
+        <item quantity="one">Zítra má svátek %1$s</item>
+        <item quantity="few">Zítra mají svátek %1$s</item>
+        <item quantity="many">Zítra mají svátek %1$s</item>
+        <item quantity="other">Zítra mají svátek %1$s</item>
+    </plurals>
+    <plurals name="reminder_title_in_3">
+        <item quantity="one">Za 3 dny má svátek %1$s</item>
+        <item quantity="few">Za 3 dny mají svátek %1$s</item>
+        <item quantity="many">Za 3 dny mají svátek %1$s</item>
+        <item quantity="other">Za 3 dny mají svátek %1$s</item>
+    </plurals>
+    <plurals name="reminder_title_in_7">
+        <item quantity="one">Za týden má svátek %1$s</item>
+        <item quantity="few">Za týden mají svátek %1$s</item>
+        <item quantity="many">Za týden mají svátek %1$s</item>
+        <item quantity="other">Za týden mají svátek %1$s</item>
+    </plurals>
+    <string name="reminder_in_3">Za 3 dny: %1$s (%2$s)</string>
+    <string name="reminder_in_7">Za týden: %1$s (%2$s)</string>
+    <string name="widget_setup_more">Velký widget</string>
+    <string name="widget_setup_order">Jména z více kalendářů</string>
+    <string name="widget_order_turns">Střídavě</string>
+    <string name="widget_order_calendars">Po kalendářích</string>
+    <string name="widget_order_note">Platí při volbě Jako v aplikaci. Jména s hvězdičkou jsou vždy první.</string>
+    <string name="widget_setup_later">Později to změníte: podržte widget na ploše a klepněte na Nastavení. Na Androidu 8 až 11 widget odeberte a přidejte znovu.</string>
 </resources>

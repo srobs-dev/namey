@@ -3,6 +3,9 @@ package io.github.srobs_dev.namey.ui
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
@@ -79,14 +82,19 @@ fun TodayScreen(
     today: LocalDate,
     calendar: NameDayCalendar,
     onCongratulate: () -> Unit,
+    onOpen: (LocalDate) -> Unit,
+    showHint: Boolean,
+    onCloseHint: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ScreenColumn(modifier) {
         Logo()
-        TodayCard(calendar.on(today), onCongratulate)
+        TodayCard(calendar.on(today), onCongratulate, onOpen = { onOpen(today) })
+        if (showHint) DayHint(onCloseHint)
         UpcomingList(
             tomorrow = calendar.on(today.plusDays(1)),
             later = calendar.upcoming(today.plusDays(2), UPCOMING_COUNT),
+            onOpen = onOpen,
         )
     }
 }
@@ -125,16 +133,18 @@ fun Logo() {
 }
 
 @Composable
-private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit) {
+private fun TodayCard(nameDay: NameDay, onCongratulate: () -> Unit, onOpen: () -> Unit) {
     val names = nameDay.names
     val look = LocalLook.current
     val colors = look.colors
     Column(Modifier.fillMaxWidth()) {
-        CompositionLocalProvider(LocalContentColor provides colors.cardText) {
+        CompositionLocalProvider(LocalContentColor provides colors.cardText, LocalStarColor provides colors.cardStar) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .todayBackground(look)
+                    .clip(look.todayShape)
+                    .clickable(onClickLabel = stringResource(R.string.day_open), onClick = onOpen)
                     .padding(todayPadding(look)),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
@@ -321,7 +331,7 @@ private fun CongratulateButton(look: Look, onClick: () -> Unit) {
 
 /** Tomorrow, even when it has no names, and the next days that have some. */
 @Composable
-private fun UpcomingList(tomorrow: NameDay, later: List<NameDay>) {
+private fun UpcomingList(tomorrow: NameDay, later: List<NameDay>, onOpen: (LocalDate) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(stringResource(R.string.upcoming))
         Column {
@@ -330,6 +340,7 @@ private fun UpcomingList(tomorrow: NameDay, later: List<NameDay>) {
                 date = stringResource(R.string.when_tomorrow),
                 isFirst = true,
                 isLast = later.isEmpty(),
+                onClick = { onOpen(tomorrow.date) },
             )
             later.forEachIndexed { index, nameDay ->
                 NameDayRow(
@@ -337,6 +348,7 @@ private fun UpcomingList(tomorrow: NameDay, later: List<NameDay>) {
                     date = nameDay.date.localized("EEEdM"),
                     isFirst = false,
                     isLast = index == later.lastIndex,
+                    onClick = { onOpen(nameDay.date) },
                 )
             }
         }
@@ -357,6 +369,7 @@ private fun TodayScreenPreview() {
             calendar = calendar,
             enabled = listOf(CalendarInfo.SK),
             onCongratulate = {},
+            onStar = { _, _, _ -> },
             appearance = Appearance.SYSTEM,
             onAppearanceChange = {},
             theme = Theme.BLUE,
@@ -366,5 +379,33 @@ private fun TodayScreenPreview() {
             language = Language.SYSTEM,
             onLanguageChange = {},
         )
+    }
+}
+
+/** Says once that a tap on a day opens it. Gone for good when closed or after the first tap on a day. */
+@Composable
+private fun DayHint(onClose: () -> Unit) {
+    val look = LocalLook.current
+    val colors = look.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .framed(look.cardShape, colors.selected)
+            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.day_hint),
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.selectedText,
+        )
+        IconButton(onClick = onClose) {
+            Icon(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = stringResource(R.string.close),
+                tint = colors.selectedText,
+            )
+        }
     }
 }

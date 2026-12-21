@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
 import io.github.srobs_dev.namey.data.NameDayCalendar
@@ -33,20 +34,34 @@ import java.time.YearMonth
 
 private const val MONTHS = 12
 
-/** Twelve whole months, starting with the current one. */
+/** The months of the year from [today]: today's month and, unless today is the 1st, the same month a year later. */
 fun monthsFrom(today: LocalDate): List<YearMonth> =
-    List(MONTHS) { YearMonth.from(today).plusMonths(it.toLong()) }
+    List(if (today.dayOfMonth == 1) MONTHS else MONTHS + 1) { YearMonth.from(today).plusMonths(it.toLong()) }
+
+/**
+ * The days of [month] in the year from [today] to the day before it a year later, so that each day of
+ * the year comes once, with the date of its next name day.
+ */
+fun daysIn(month: YearMonth, today: LocalDate): List<LocalDate> {
+    val end = today.plusYears(1)
+    return (1..month.lengthOfMonth()).map(month::atDay).filter { !it.isBefore(today) && it.isBefore(end) }
+}
 
 /** How many list items [yearCalendar] puts before the month at [index]. */
-fun itemsBeforeMonth(months: List<YearMonth>, index: Int): Int =
-    months.take(index).sumOf { it.lengthOfMonth() + 1 }
+fun itemsBeforeMonth(months: List<YearMonth>, index: Int, today: LocalDate): Int =
+    months.take(index).sumOf { daysIn(it, today).size + 1 }
 
 /** One heading and one row per day for each month. */
-fun LazyListScope.yearCalendar(months: List<YearMonth>, today: LocalDate, calendar: NameDayCalendar) {
+fun LazyListScope.yearCalendar(
+    months: List<YearMonth>,
+    today: LocalDate,
+    calendar: NameDayCalendar,
+    onOpen: (LocalDate) -> Unit,
+) {
     months.forEach { month ->
         stickyHeader(key = month.toString(), contentType = "month") { MonthHeading(month) }
         items(
-            items = List(month.lengthOfMonth()) { month.atDay(it + 1) },
+            items = daysIn(month, today),
             key = { it.toString() },
             contentType = { "day" },
         ) { date ->
@@ -54,9 +69,10 @@ fun LazyListScope.yearCalendar(months: List<YearMonth>, today: LocalDate, calend
             NameDayRow(
                 nameDay = calendar.on(date),
                 date = if (isToday) stringResource(R.string.tab_today) else date.localized("EEEdM"),
-                isFirst = date.dayOfMonth == 1,
-                isLast = date.dayOfMonth == date.lengthOfMonth(),
+                isFirst = date == daysIn(month, today).first(),
+                isLast = date == daysIn(month, today).last(),
                 isToday = isToday,
+                onClick = { onOpen(date) },
             )
         }
     }
@@ -64,18 +80,26 @@ fun LazyListScope.yearCalendar(months: List<YearMonth>, today: LocalDate, calend
 
 /** Shortcuts to the months. The month that [calendar] currently shows is marked. */
 @Composable
-fun MonthChips(months: List<YearMonth>, calendar: LazyListState, onSelect: (Int) -> Unit) {
-    val shown by remember(months, calendar) {
+fun MonthChips(
+    months: List<YearMonth>,
+    calendar: LazyListState,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+    start: Dp = 24.dp,
+    onSelect: (Int) -> Unit,
+) {
+    val shown by remember(months, calendar, today) {
         derivedStateOf {
-            months.indices.last { itemsBeforeMonth(months, it) <= calendar.firstVisibleItemIndex }
+            months.indices.last { itemsBeforeMonth(months, it, today) <= calendar.firstVisibleItemIndex }
         }
     }
     val chips = rememberLazyListState()
     LaunchedEffect(shown) { chips.animateScrollToItem(shown) }
 
     LazyRow(
+        modifier = modifier,
         state = chips,
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        contentPadding = PaddingValues(start = start, end = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         itemsIndexed(months) { index, month ->

@@ -24,12 +24,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.srobs_dev.namey.R
@@ -38,6 +44,7 @@ import io.github.srobs_dev.namey.data.CalendarInfo
 import io.github.srobs_dev.namey.data.Calendars
 import io.github.srobs_dev.namey.data.Language
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.WidgetOrder
 import io.github.srobs_dev.namey.ui.RadioRow
 import io.github.srobs_dev.namey.ui.ScreenColumn
 import io.github.srobs_dev.namey.ui.ScreenTitle
@@ -47,8 +54,9 @@ import io.github.srobs_dev.namey.ui.theme.ThemedDivider
 import io.github.srobs_dev.namey.ui.theme.NameyTheme
 
 /**
- * Chooses the calendars a widget shows: the ones chosen in the app, or one particular calendar.
- * Android 12 and newer open it from the widget's settings on the home screen; older ones when the widget is added.
+ * Sets up a widget: the calendars it shows (the ones chosen in the app, or one particular calendar),
+ * the order of names from several calendars, and whether the large widget shows tomorrow's names.
+ * Opens when the widget is added, and on Android 12 and newer also from the widget's settings on the home screen.
  */
 class WidgetSetupActivity : ComponentActivity() {
 
@@ -60,7 +68,7 @@ class WidgetSetupActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val widgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
-        // Going back without a choice leaves the widget as it was; a new one on older Android is not added.
+        // Going back saves nothing: a placed widget stays as it was, and a new one is not added.
         setResult(RESULT_CANCELED, result(widgetId))
         // Only this app's own widgets.
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider
@@ -84,6 +92,8 @@ class WidgetSetupActivity : ComponentActivity() {
                 onDispose {}
             }
             var chosen by rememberSaveable { mutableStateOf(calendars.forWidget(widgetId)?.id) }
+            var order by rememberSaveable { mutableStateOf(settings.widgetOrder(widgetId)) }
+            var tomorrow by rememberSaveable { mutableStateOf(settings.showTomorrow(widgetId)) }
             NameyTheme(settings.theme, dark) {
                 Scaffold { padding ->
                     ScreenColumn(Modifier.padding(padding).consumeWindowInsets(padding)) {
@@ -114,6 +124,56 @@ class WidgetSetupActivity : ComponentActivity() {
                                 }
                             }
                         }
+                        Section(stringResource(R.string.widget_setup_order)) {
+                            val byApp = chosen == null
+                            Column(Modifier.selectableGroup().alpha(if (byApp) 1f else 0.45f)) {
+                                WidgetOrder.entries.forEachIndexed { index, it ->
+                                    if (index > 0) ThemedDivider(LocalLook.current)
+                                    RadioRow(
+                                        text = stringResource(
+                                            if (it == WidgetOrder.TURNS) R.string.widget_order_turns else R.string.widget_order_calendars,
+                                        ),
+                                        selected = it == order,
+                                        onSelect = { if (byApp) order = it },
+                                    )
+                                }
+                            }
+                            Text(
+                                text = stringResource(R.string.widget_order_note),
+                                modifier = Modifier.padding(bottom = 12.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Section(stringResource(R.string.widget_setup_more)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 64.dp)
+                                    .toggleable(value = tomorrow, role = Role.Switch) { tomorrow = it }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_tomorrow),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_tomorrow_detail),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(checked = tomorrow, onCheckedChange = null)
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.widget_setup_later),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedButton(
                                 onClick = ::finish,
@@ -125,6 +185,8 @@ class WidgetSetupActivity : ComponentActivity() {
                             Button(
                                 onClick = {
                                     calendars.setForWidget(widgetId, chosen?.let(CalendarInfo::find))
+                                    settings.setWidgetOrder(widgetId, order)
+                                    settings.setShowTomorrow(widgetId, tomorrow)
                                     NameDayWidget.update(this@WidgetSetupActivity, widgetId)
                                     setResult(RESULT_OK, result(widgetId))
                                     finish()

@@ -42,7 +42,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +59,9 @@ import io.github.srobs_dev.namey.data.AppIcon
 import io.github.srobs_dev.namey.data.Appearance
 import io.github.srobs_dev.namey.data.CalendarChoice
 import io.github.srobs_dev.namey.data.Language
+import io.github.srobs_dev.namey.data.ReminderMode
 import io.github.srobs_dev.namey.data.Settings
+import io.github.srobs_dev.namey.data.Stars
 import io.github.srobs_dev.namey.data.Theme
 import io.github.srobs_dev.namey.ui.theme.LocalLook
 import io.github.srobs_dev.namey.ui.theme.ThemedDivider
@@ -83,7 +87,6 @@ fun SettingsScreen(
     val look = LocalLook.current
     val context = LocalContext.current
     val settings = remember(context) { Settings(context) }
-    var showTomorrow by remember { mutableStateOf(settings.showTomorrow) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
 
     ScreenColumn(modifier) {
@@ -94,30 +97,21 @@ fun SettingsScreen(
             }
             CalendarNote(stringResource(R.string.settings_calendars_note), Modifier.padding(horizontal = 4.dp))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Section(stringResource(R.string.settings_widget)) {
-                SwitchRow(
-                    title = stringResource(R.string.settings_tomorrow),
-                    detail = stringResource(R.string.settings_tomorrow_detail),
-                    checked = showTomorrow,
-                    onChange = {
-                        showTomorrow = it
-                        settings.showTomorrow = it
-                        NameDayWidget.refresh(context)
-                    },
-                )
-                ThemedDivider(look)
-                ReminderRow(settings)
-            }
-            CalendarNote(
-                stringResource(
+        Section(stringResource(R.string.settings_reminders)) {
+            ReminderRows(settings)
+        }
+        Section(stringResource(R.string.settings_widget)) {
+            Text(
+                text = stringResource(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         R.string.settings_widget_hint
                     } else {
                         R.string.settings_widget_hint_old
                     },
                 ),
-                Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Section(stringResource(R.string.settings_theme)) {
@@ -157,14 +151,49 @@ fun SettingsScreen(
     if (showSupport) SupportDialog(onDismiss = { showSupport = false })
 }
 
+/** The days ahead that the reminder can tell about names with a star. */
+private val AHEAD = listOf(0, 1, 3, 7)
+
 @Composable
-private fun ReminderRow(settings: Settings) {
+private fun aheadText(days: Int): String = stringResource(
+    when (days) {
+        0 -> R.string.reminder_ahead_none
+        1 -> R.string.reminder_ahead_1
+        3 -> R.string.reminder_ahead_3
+        else -> R.string.reminder_ahead_7
+    },
+)
+
+@Composable
+private fun modeText(mode: ReminderMode): String = stringResource(
+    when (mode) {
+        ReminderMode.OFF -> R.string.reminder_mode_off
+        ReminderMode.STARRED -> R.string.reminder_mode_starred
+        ReminderMode.DAILY -> R.string.reminder_mode_daily
+    },
+)
+
+@Composable
+private fun modeDetail(mode: ReminderMode): String = stringResource(
+    when (mode) {
+        ReminderMode.OFF -> R.string.reminder_mode_off_detail
+        ReminderMode.STARRED -> R.string.reminder_mode_starred_detail
+        ReminderMode.DAILY -> R.string.reminder_mode_daily_detail
+    },
+)
+
+/** The reminder: when it comes, at what time, and how early for names with a star. Always all three rows. */
+@Composable
+private fun ReminderRows(settings: Settings) {
     val context = LocalContext.current
-    var reminder by remember { mutableStateOf(settings.dailyReminder) }
+    var mode by remember { mutableStateOf(settings.reminderMode) }
     var allowed by remember { mutableStateOf(context.notificationsAllowed()) }
     var refused by remember { mutableStateOf(false) }
     var time by remember { mutableStateOf(settings.reminderTime) }
-    var choosingTime by rememberSaveable { mutableStateOf(false) }
+    var ahead by remember { mutableIntStateOf(settings.starredAhead) }
+    var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var wanted by rememberSaveable { mutableStateOf<ReminderMode?>(null) }
+    val starredCount = remember { Stars(context).all().distinctBy { it.day to it.text }.size }
 
     // The user may have changed the permission in the phone's settings.
     LifecycleResumeEffect(context) {
@@ -172,53 +201,101 @@ private fun ReminderRow(settings: Settings) {
         onPauseOrDispose {}
     }
 
-    fun save(enabled: Boolean) {
-        reminder = enabled
-        settings.dailyReminder = enabled
+    fun save(value: ReminderMode) {
+        mode = value
+        settings.reminderMode = value
         DailyReminder.schedule(context)
     }
 
     val permission = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         allowed = context.notificationsAllowed()
         refused = !granted
-        if (granted) save(true)
+        if (granted) wanted?.let(::save)
+        wanted = null
     }
 
-    SwitchRow(
-        title = stringResource(R.string.settings_reminder),
-        detail = stringResource(R.string.settings_reminder_detail, time.localized()),
-        checked = reminder && allowed,
-        onChange = { enabled ->
-            when {
-                !enabled || allowed -> save(enabled)
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else -> refused = true
+    fun choose(value: ReminderMode) {
+        when {
+            value == ReminderMode.OFF || allowed -> save(value)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                wanted = value
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-        },
-    )
-    if (reminder && allowed) {
-        ThemedDivider(LocalLook.current)
-        InfoRow(
-            title = stringResource(R.string.settings_reminder_time),
-            value = time.localized(),
-            modifier = Modifier.clickable { choosingTime = true },
-            valueColor = MaterialTheme.colorScheme.primary,
-        )
+            else -> refused = true
+        }
     }
-    if (choosingTime) {
-        TimeDialog(
+
+    val shown = if (allowed) mode else ReminderMode.OFF
+    val on = shown != ReminderMode.OFF
+    ChoiceRow(
+        title = stringResource(R.string.settings_reminder),
+        value = modeText(shown),
+        stacked = true,
+        detail = if (shown == ReminderMode.STARRED) {
+            if (starredCount == 0) {
+                stringResource(R.string.reminder_starred_none)
+            } else {
+                pluralStringResource(R.plurals.reminder_starred_count, starredCount, starredCount)
+            }
+        } else {
+            modeDetail(shown)
+        },
+        onClick = { dialog = "mode" },
+    )
+    ThemedDivider(LocalLook.current)
+    ChoiceRow(
+        title = stringResource(R.string.settings_reminder_time),
+        value = time.localized(),
+        enabled = on,
+        onClick = { dialog = "time" },
+    )
+    ThemedDivider(LocalLook.current)
+    ChoiceRow(
+        title = stringResource(R.string.settings_reminder_ahead),
+        value = aheadText(ahead),
+        enabled = on,
+        onClick = { dialog = "ahead" },
+    )
+    when (dialog) {
+        "time" -> TimeDialog(
             initial = time,
-            onDismiss = { choosingTime = false },
+            onDismiss = { dialog = null },
             onChoose = {
-                choosingTime = false
+                dialog = null
                 time = it
                 settings.reminderTime = it
                 DailyReminder.schedule(context)
             },
         )
+
+        "mode" -> ChoiceDialog(
+            title = stringResource(R.string.settings_reminder),
+            options = ReminderMode.entries,
+            selected = shown,
+            text = { modeText(it) },
+            detail = { modeDetail(it) },
+            onDismiss = { dialog = null },
+            onChoose = {
+                dialog = null
+                choose(it)
+            },
+        )
+
+        "ahead" -> ChoiceDialog(
+            title = stringResource(R.string.settings_reminder_ahead),
+            options = AHEAD,
+            selected = ahead,
+            text = { aheadText(it) },
+            note = stringResource(R.string.reminder_ahead_note),
+            onDismiss = { dialog = null },
+            onChoose = {
+                dialog = null
+                ahead = it
+                settings.starredAhead = it
+            },
+        )
     }
-    if (!allowed && (reminder || refused)) {
+    if (!allowed && (mode != ReminderMode.OFF || refused)) {
         Text(
             text = stringResource(R.string.settings_reminder_blocked),
             style = MaterialTheme.typography.bodyMedium,
@@ -234,6 +311,95 @@ private fun ReminderRow(settings: Settings) {
             Text(stringResource(R.string.settings_reminder_open))
         }
     }
+}
+
+/** A setting with its value; greyed when it does not apply now. */
+@Composable
+private fun ChoiceRow(
+    title: String,
+    value: String,
+    onClick: () -> Unit,
+    detail: String? = null,
+    enabled: Boolean = true,
+    stacked: Boolean = false,
+) {
+    val alpha = if (enabled) 1f else 0.45f
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .alpha(alpha)
+            .padding(vertical = 10.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (stacked) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(text = value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(end = 16.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        if (detail != null) {
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    text: @Composable (T) -> String,
+    onDismiss: () -> Unit,
+    onChoose: (T) -> Unit,
+    detail: (@Composable (T) -> String)? = null,
+    note: String? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                options.forEach {
+                    RadioRow(text(it), selected = it == selected, onSelect = { onChoose(it) }, detail = detail?.invoke(it))
+                }
+                if (note != null) {
+                    Text(
+                        text = note,
+                        modifier = Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 /** Follows the phone's choice between the 12-hour and the 24-hour clock. */
