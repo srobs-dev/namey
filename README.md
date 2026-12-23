@@ -73,7 +73,7 @@ Get it from:
 
 - [GitHub Releases](https://github.com/srobs-dev/namey/releases)
 - [Obtainium](https://obtainium.imranr.dev/), by adding `https://github.com/srobs-dev/namey`
-- Zapstore
+- [Zapstore](https://zapstore.dev/apps/io.github.srobs_dev.namey)
 - F-Droid, later
 
 Namey needs Android 8 or newer.
