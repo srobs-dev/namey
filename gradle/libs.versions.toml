@@ -7,6 +7,13 @@ activityCompose = "1.13.0"
 junit = "4.13.2"
 orgJson = "20261213"
 zxing = "3.5.4"
+# Fixed versions for toolFixes below.
+bouncycastle = "1.85"
+commonsLang = "3.18.0"
+guava = "33.7.2-jre"
+httpclient = "4.5.14"
+jdom = "2.0.6.1"
+jose4j = "0.9.6"
 
 [libraries]
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -18,6 +25,20 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
 junit = { module = "junit:junit", version.ref = "junit" }
 org-json = { module = "org.json:json", version.ref = "orgJson" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+tools-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+tools-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+tools-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "bouncycastle" }
+tools-commons-lang = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang" }
+tools-guava = { module = "com.google.guava:guava", version.ref = "guava" }
+tools-httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "httpclient" }
+tools-jdom = { module = "org.jdom:jdom2", version.ref = "jdom" }
+tools-jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
+
+[bundles]
+# AGP and Android Lint ask for older versions of these with known security problems.
+# They only help to build the app and are not in the APK.
+# Drop an entry when AGP asks for this version or a newer one.
+toolFixes = ["tools-bcpkix", "tools-bcprov", "tools-bcutil", "tools-commons-lang", "tools-guava", "tools-httpclient", "tools-jdom", "tools-jose4j"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -66,6 +66,11 @@ dependencies {
     testImplementation(libs.org.json)
 }
 
+// Fixed versions of libraries that Android Lint uses, see libs.versions.toml.
+configurations.matching { it.name == "androidLintTool" }.configureEach {
+    libs.bundles.toolFixes.get().forEach { dependencyConstraints.add(project.dependencies.constraints.create(it)) }
+}
+
 tasks.withType<Test>().configureEach {
     // The tests read the calendars straight from disk.
     inputs.dir("src/main/assets/calendars").withPathSensitivity(PathSensitivity.RELATIVE)
